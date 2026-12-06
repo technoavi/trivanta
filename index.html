@@ -2,8 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Trilok Owner demo</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Trilok Owner">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -12,14 +18,16 @@
    PICTURE: the iPhone itself, full height; on a phone the app fills the screen.
    COLOUR and TYPE: iOS system colours (blue tint, indigo hotel, orange gym, green/red money, purple for the AI buddy) on grouped grey; SF Pro via the system font, SF Rounded for big figures.
    LAYOUT: one centred iPhone on an Apple-style field; below 500px the frame drops away. */
-:root{color-scheme:light dark;
---page:light-dark(#f5f5f7,#000);--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#e9e9eb,#2c2c2e);
---label:light-dark(#000,#fff);--label2:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--label3:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3));
---sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));--fill:light-dark(rgba(120,120,128,.12),rgba(118,118,128,.24));
---thumb:light-dark(#fff,#636366);--glass:light-dark(rgba(255,255,255,.72),rgba(28,28,30,.72));
---tint:light-dark(#007aff,#0a84ff);--green:light-dark(#34c759,#30d158);--red:light-dark(#ff3b30,#ff453a);--purple:light-dark(#af52de,#bf5af2)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--page:#fff;--bg:#fff;--card:#fff;--card2:#e9e9eb;
+--label:#000;--label2:rgba(60,60,67,.6);--label3:rgba(60,60,67,.3);
+--sep:rgba(60,60,67,.18);--fill:rgba(120,120,128,.12);
+--thumb:#fff;--glass:rgba(255,255,255,.72);
+--tint:#007aff;--green:#34c759;--red:#ff3b30;--purple:#af52de}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+input,textarea{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none}
 html,body{height:100%}
 body{margin:0;background:var(--page);color:var(--label);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;overflow:hidden;letter-spacing:-.1px}
 button,input,select{font:inherit;color:inherit}
@@ -30,7 +38,7 @@ button,input,select{font:inherit;color:inherit}
 .island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:30}
 .sbar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;justify-content:space-between;align-items:center;padding:8px 28px 0 40px;font-weight:600;font-size:16px;z-index:29;pointer-events:none}
 .sbar svg{height:12px;fill:var(--label)}
-@media(max-width:500px){body{display:block;background:var(--bg)}.stage{padding:0}.cap{display:none}.device{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}.island,.sbar{display:none}}
+@media(max-width:500px){html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}body{display:block;background:var(--bg)}.stage{padding:0}.cap{display:none}.device{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}.island,.sbar{display:none}}
 .scr{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:100px 16px 112px;scrollbar-width:none;touch-action:pan-y;background:var(--bg)}
 @media(max-width:500px){.scr{padding-top:calc(max(14px,env(safe-area-inset-top)) + 48px)}}
 .nav{position:absolute;top:0;left:0;right:0;z-index:25;padding:52px 16px 4px;min-height:100px;display:flex;align-items:center;gap:8px;transition:background .2s,box-shadow .2s}
@@ -144,6 +152,23 @@ svg.lucide{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
 .ev{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:.5px solid var(--sep)}
 .bar4{width:4px;border-radius:2px;align-self:stretch;flex:none;display:block}
 svg.lucide{stroke-width:2.1}
+.hsub{font-size:13px;font-weight:600;color:var(--label2);text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
+.mhero{border-radius:26px;padding:16px 18px 18px;color:#fff;background:radial-gradient(120% 100% at 100% 0%,rgba(191,90,242,.55),transparent 60%),linear-gradient(140deg,#0a84ff,#3634a3);box-shadow:0 14px 32px rgba(10,132,255,.28);cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .2s}
+.mhero:active{transform:scale(.98)}
+.mhero .big{color:#fff;margin:0}
+.mhero .seg{background:rgba(255,255,255,.18);flex:none}.mhero .seg button{color:#fff;min-height:28px;padding:4px 10px;font-size:12px;flex:none}.mhero .seg button.on{background:#fff;color:#0a84ff;box-shadow:none}
+.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:.5px solid rgba(255,255,255,.3);padding-top:10px}
+.mrow>div+div{border-left:.5px solid rgba(255,255,255,.3);padding-left:12px}
+.mt{background:var(--card);border-radius:20px;padding:13px 14px;display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:transform .2s}
+.mt:active{transform:scale(.97)}
+.mic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:15px}
+.wk{display:flex;gap:10px;height:130px;align-items:stretch}
+.wk>div{flex:1;display:flex;flex-direction:column;gap:6px;align-items:center}
+.wk span{font-size:11px;color:var(--label2)}
+.pair{flex:1;width:100%;display:flex;gap:3px;align-items:flex-end;border-bottom:.5px solid var(--sep)}
+.pair i{flex:1;border-radius:4px 4px 0 0;display:block}
+.card,.hero,.grp,.nudge,.tile-btn,.fg,.mt{box-shadow:0 1px 4px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.08)}
+.alertv{background:rgba(255,255,255,.95)}
 .card,.hero,.nudge,.tile-btn,.tool{transition:transform .2s}
 .card[data-act]:active,.hero[data-act]:active,.nudge:active,.tile-btn:active,.tool:active{transform:scale(.97);transition:transform .08s}
 .grp .li[data-act]:active,.list .it:active{background:var(--card2)}
@@ -157,7 +182,7 @@ svg.lucide{stroke-width:2.1}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 0 0 .5px rgba(0,0,0,.04);transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
 .sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
 .alertbg{position:absolute;inset:0;background:rgba(0,0,0,.3);z-index:60;display:grid;place-items:center;animation:fade .2s}
-.alertv{width:270px;border-radius:14px;background:light-dark(rgba(242,242,247,.9),rgba(44,44,46,.9));backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);text-align:center;overflow:hidden;animation:apop .25s cubic-bezier(.2,.9,.3,1)}
+.alertv{width:270px;border-radius:14px;background:rgba(242,242,247,.9);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);text-align:center;overflow:hidden;animation:apop .25s cubic-bezier(.2,.9,.3,1)}
 .alertv .at{font-weight:600;font-size:17px;padding:19px 16px 3px}.alertv .am{font-size:13px;padding:0 16px 19px;line-height:1.35}
 .alertv .ab{display:flex;box-shadow:inset 0 .5px 0 var(--sep)}
 .alertv .ab button{flex:1;border:0;background:none;color:var(--tint);font-size:17px;min-height:44px;cursor:pointer}
@@ -217,7 +242,7 @@ const ago=d=>{const h=Math.round((Date.now()-d)/3600e3);return h<24?h+' hours ag
 /* ---------- sample data ---------- */
 const T=(title,cat,biz,amt,inc,acc,src,d,x={})=>Object.assign({id:Math.random().toString(36).slice(2),title,cat,biz,amt,inc,acc,src,date:d,by:'Auto',status:'approved',appr:'Auto-approved (under ₹5,000 rule)',note:null,flag:null},x);
 const S={
- tab:'home',stack:[],cashInc:1,wi:null,priced:{},stockScope:'all',ordered:{},replied:{},read:{},q:'',notif:{brief:1,appr:1,big:1,cash:1,weekly:0},cy:2026,cm:11,cd:6,calmode:'events',calscope:'all',ledger:'all',insight:'pnl',scope:'all',period:'month',hbiz:'hotel',sheet:null,typing:false,
+ tab:'home',hp:'month',stack:[],cashInc:1,wi:null,priced:{},stockScope:'all',ordered:{},replied:{},read:{},q:'',notif:{brief:1,appr:1,big:1,cash:1,weekly:0},cy:2026,cm:11,cd:6,calmode:'events',calscope:'all',ledger:'all',insight:'pnl',scope:'all',period:'month',hbiz:'hotel',sheet:null,typing:false,
  txns:[
   T('Room 204 · 2 nights','Room revenue','hotel',7800,1,'UPI','Booking #1182',day(0,3)),
   T('Annual plan · Rahul S.','Membership','gym',14000,1,'Razorpay','Gym app',day(0,2)),
@@ -295,12 +320,31 @@ function home(){
  const h=series.filter(p=>p.b=='hotel'),g=series.filter(p=>p.b=='gym'),max=100000;
  const pts=(arr)=>arr.map((v,i)=>`${(i/29*300).toFixed(1)},${(140-v/max*140).toFixed(1)}`).join(' L');
  const top=h.map((p,i)=>p.inc+g[i].inc),bot=h.map(p=>p.inc);
- return{title:'Good morning',large:1,add:1,cal:1,bell:1,body:`
- <div class="hero" data-act="pnl" style="cursor:pointer"><div class="eyebrow">Net profit · December ${ic('chevron-right')}</div><div class="big">${inr(inc-exp)}</div><div class="up">${ic('arrow-up-right')} 18.4% vs November</div>
- <div class="row" style="margin-top:14px;align-items:flex-start">${[['Money in',inr(inc,1),C.good,'arrow-down-left'],['Money out',inr(exp,1),C.bad,'arrow-up-right'],['Cash + bank','₹6.82L',C.paper,'landmark']].map(([t,v,c,i])=>`<div class="sp"><div class="xs mut">${ic(i)} ${t}</div><div class="bb" style="color:${c};font-size:16px">${v}</div></div>`).join('')}</div></div>
+ const HP=S.hp,hw={today:{i:68400,o:29800,c:12,vs:'last Sunday',l:'Today'},week:{i:plSum('hotel','rev','week')+plSum('gym','rev','week'),o:plSum('hotel','exp','week')+plSum('gym','exp','week'),c:9.6,vs:'last week',l:'This week'},month:{i:inc,o:exp,c:18.4,vs:'November',l:'December'}}[HP];
+ const net=hw.i-hw.o,dn=[];for(let d=1;d<=30;d++){const a=series.filter(p=>p.d==d);dn.push(a.reduce((s,p)=>s+p.inc-p.exp,0))}
+ const sp=HP=='today'?[1,2,4,7,9,13,17,22,26,31,35,38.6]:HP=='week'?dn.slice(-7):dn,smx=Math.max(...sp),smn=Math.min(0,...sp);
+ const spts=sp.map((v,i)=>`${(i/(sp.length-1)*300).toFixed(1)},${(56-(v-smn)/(smx-smn)*50).toFixed(1)}`).join(' ');
+ const mt=(page,icn,col,t,v,sub,extra='')=>`<div class="mt" data-act="push" data-page="${page}"><div class="row"><span class="mic" style="background:${col}1f;color:${col}">${ic(icn)}</span><span class="xs mut sp">${t}</span>${ic('chevron-right','color:var(--label3);font-size:13px')}</div><div class="v" style="font-size:21px">${v}</div><div class="xs mut ell">${sub}</div>${extra}</div>`;
+ return{title:'Good morning',greet:'Good morning, Ranjit',sub:new Date(2026,11,6).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'}),large:1,add:1,cal:1,bell:1,body:`
+ <div class="mhero" data-act="pnl"><div class="row"><span class="xs b" style="opacity:.85;letter-spacing:.04em">NET PROFIT</span><span class="sp"></span>${seg('hp',[['today','Today'],['week','Week'],['month','Month']])}</div>
+ <div class="big" style="margin-top:6px">${inr(net)}</div>
+ <div class="row"><span class="pill" style="background:rgba(255,255,255,.22);color:#fff">${ic('arrow-up-right')} ${hw.c}% vs ${hw.vs}</span><span class="xs" style="opacity:.85">${Math.round(net/hw.i*100)}% margin</span></div>
+ <svg viewBox="0 0 300 60" preserveAspectRatio="none" style="width:100%;height:64px;margin:4px 0 2px"><polygon points="0,60 ${spts} 300,60" fill="rgba(255,255,255,.16)"/><polyline points="${spts}" fill="none" style="stroke:#fff;stroke-width:2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+ <div class="mrow">${[['Money in',inr(hw.i,1),'arrow-down-left'],['Money out',inr(hw.o,1),'arrow-up-right'],['Kept',Math.round(net/hw.i*100)+'p / ₹1','piggy-bank']].map(([t,v,i])=>`<div><div class="xs" style="opacity:.8">${ic(i)} ${t}</div><div class="bb" style="font-size:17px">${v}</div></div>`).join('')}</div></div>
+ <div class="g2">
+ ${mt('cash','landmark',C.brass,'Cash + bank','₹6.82L','Bank ₹5.94L + cash')}
+ ${mt('cash','hand-coins',C.good,'To collect','₹2.46L','3 payments pending')}
+ ${mt('bills','receipt',C.bad,'Bills due','₹6.19L','Next 30 days · rent in 3d')}
+ ${mt('budgets','chart-pie',C.gym,'Budget used','87%','2 categories over',`<div style="margin-top:4px">${meter(.87,C.gym)}</div>`)}
+ </div>
+ <div class="card" data-act="pnl" style="cursor:pointer"><div class="row"><div class="b sp">Profit by business</div><span class="xs mut">${hw.l}</span></div>
+ <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px"><i style="flex:${plNet('hotel','month')};background:${C.hotel}"></i><i style="flex:${plNet('gym','month')};background:${C.gym}"></i></div>
+ <div class="row">${['hotel','gym'].map(b=>`<div class="sp"><div class="xs b" style="color:${BIZ[b].color}">${ic(BIZ[b].icon)} ${BIZ[b].name}</div><div class="bb" style="font-size:17px">${inr(plNet(b,'month')*(net/(plNet('hotel','month')+plNet('gym','month'))),1)}</div><div class="xs mut">${Math.round(plNet(b,'month')/(plNet('hotel','month')+plNet('gym','month'))*100)}% of profit · ${Math.round(plNet(b,'month')/plSum(b,'rev','month')*100)}% margin</div></div>`).join('')}</div></div>
+ <div class="card"><div class="row"><div class="b sp">Money in vs out · last 7 days</div></div>
+ <div class="wk">${dn.slice(-7).map((_,k)=>{const d=24+k,a=series.filter(p=>p.d==d),i=a.reduce((s,p)=>s+p.inc,0),o=a.reduce((s,p)=>s+p.exp,0);return{i,o,l:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][k]}}).map((x,_,A)=>{const m=Math.max(...A.map(y=>Math.max(y.i,y.o)));return`<div><div class="pair"><i style="height:${x.i/m*100}%;background:${C.good}"></i><i style="height:${x.o/m*100}%;background:${C.bad};opacity:.75"></i></div><span>${x.l}</span></div>`}).join('')}</div>
+ <div class="legend"><span style="--c:${C.good}">Money in</span><span style="--c:${C.bad}">Money out</span></div></div>
  <button class="nudge" data-act="tab" data-v="buddy"><div class="dot ai">${ic('sparkles')}</div><div class="sp"><div class="b">Buddy's take today</div><div class="sm mut">Electricity is up 38% vs last month and next weekend's occupancy is only 31%. Tap for 3 fixes.</div></div>${ic('chevron-right','color:var(--label3)')}</button>
  ${approvalsBanner()}
- <div class="g2">${['hotel','gym'].map(b=>`<div class="card" data-act="biz" data-v="${b}" style="cursor:pointer"><div class="xs b" style="color:${BIZ[b].color}">${ic(BIZ[b].icon)} ${BIZ[b].name}</div><div class="v" style="font-size:22px">${inr(plNet(b,'month'),1)}</div><div class="xs mut">${b=='hotel'?'Occupancy 72% · ADR ₹3,940':'412 active · 9 expiring'}</div></div>`).join('')}</div>
  <div class="card" data-act="biz" data-v="all" style="cursor:pointer"><div class="row"><div class="b sp">Customers this month</div><span class="xs b" style="color:${C.good}">▲ 8.3%</span></div>
  <div class="row">${[['Hotel guests',num(stats('hotel','month').cust),C.hotel],['New gym members',num(stats('gym','month').nw),C.gym],['App users',num(stats('all','month').users),C.paper]].map(([t,v,c])=>`<div class="sp"><div class="bb" style="font-size:19px;color:${c}">${v}</div><div class="xs mut">${t}</div></div>`).join('')}</div>
  <div class="sm mut" style="border-top:1px solid ${C.line};padding-top:9px">${ic('megaphone','color:'+C.brass)} 5 campaigns live · ₹51.5K spent · 16.4× return</div></div>
@@ -744,7 +788,7 @@ function render(reset){
  const y=scr.scrollTop;
  scr.className='scr'+(v.chat&&!top?' chat':'');
  if(anim){void scr.offsetWidth;scr.classList.add(anim);anim=null}
- scr.innerHTML=(top?'':`<h1>${v.title}</h1>`)+`<div class="stack">${v.body}</div>`;
+ scr.innerHTML=(top?'':`${v.sub?`<div class="hsub">${v.sub}</div>`:''}<h1>${v.greet||v.title}</h1>`)+`<div class="stack">${v.body}</div>`;
  scr.scrollTop=reset?0:y;navState();
  document.getElementById('chatbar').innerHTML=(v.chat&&!top)?`<div class="chatbar"><div class="chips">${["Profit & loss this month?","What's going wrong?",'Will I run short of cash?','Are my room prices right?','How do I improve sales?','Where can I cut costs?','How are my campaigns doing?','How many customers?','Compare Nov vs Dec'].map(q=>`<button class="chip" data-act="ask" data-q="${q}">${q}</button>`).join('')}</div><form class="ask" id="askf"><input id="askin" placeholder="Ask your buddy anything…" autocomplete="off"><button class="round gold" aria-label="Send">${ic('arrow-up')}</button></form></div>`:'';
  document.getElementById('tabbar').innerHTML=TABDEF.map(([k,l,i])=>`<button class="${S.tab==k?'on':''}" data-act="tab" data-v="${k}">${ic(i)}${l}</button>`).join('');
@@ -806,6 +850,10 @@ let bt;function notify(title,body,page){const el=document.getElementById('banner
   const done=()=>{scr.style.transition='';scr.style.transform='';scr.style.boxShadow=''};
   if(dx>90){scr.style.transform='translateX(100%)';setTimeout(()=>{done();S.stack.pop();render(1)},230)}else{scr.style.transform='';setTimeout(done,250)}};
  dev.addEventListener('pointerup',end);dev.addEventListener('pointercancel',end)}
+/* app-like on phones: no pinch or double-tap zoom, no page bounce */
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();else if(!e.target.closest('.scr,.panel,.chips,textarea'))e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(matchMedia('(max-width:500px)').matches&&!e.target.closest('input,textarea'))e.preventDefault()});
 render(1);
 setTimeout(()=>notify('Cash alert from Buddy','Cash dips under ₹2L on 15 Dec, when renovation and advance tax go out. Tap to see the forecast.','cash'),1600);
 window.addEventListener('load',()=>{if(window.lucide)lucide.createIcons()});
