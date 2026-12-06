@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Trilok Owner demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a native iOS app, Apple Human Interface style: quiet, exact, content first.
+   IDEA: the Trilok Owner iPhone app as Apple would ship it.
+   PICTURE: the iPhone itself, full height; on a phone the app fills the screen.
+   COLOUR and TYPE: iOS system colours (blue tint, indigo hotel, orange gym, green/red money, purple for the AI buddy) on grouped grey; SF Pro via the system font, SF Rounded for big figures.
+   LAYOUT: one centred iPhone on an Apple-style field; below 500px the frame drops away. */
+:root{color-scheme:light dark;
+--page:light-dark(#f5f5f7,#000);--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#e9e9eb,#2c2c2e);
+--label:light-dark(#000,#fff);--label2:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--label3:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3));
+--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.6));--fill:light-dark(rgba(120,120,128,.12),rgba(118,118,128,.24));
+--thumb:light-dark(#fff,#636366);--glass:light-dark(rgba(255,255,255,.72),rgba(28,28,30,.72));
+--tint:light-dark(#007aff,#0a84ff);--green:light-dark(#34c759,#30d158);--red:light-dark(#ff3b30,#ff453a);--purple:light-dark(#af52de,#bf5af2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--label);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;overflow:hidden;letter-spacing:-.1px}
+button,input,select{font:inherit;color:inherit}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px}
+.cap{font-size:13px;color:var(--label2);text-align:center}
+.cap b{color:var(--label);font-weight:600}
+.device{position:relative;width:390px;height:min(844px,calc(100dvh - 70px));border-radius:56px;background:var(--bg);border:11px solid #1d1d1f;box-shadow:0 0 0 1.5px #8e8e93,0 30px 80px rgba(0,0,0,.28);overflow:hidden}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:30}
+.sbar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;justify-content:space-between;align-items:center;padding:8px 28px 0 40px;font-weight:600;font-size:16px;z-index:29;pointer-events:none}
+.sbar svg{height:12px;fill:var(--label)}
+@media(max-width:500px){body{display:block;background:var(--bg)}.stage{padding:0}.cap{display:none}.device{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}.island,.sbar{display:none}}
+.scr{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:100px 16px 112px;scrollbar-width:none;touch-action:pan-y;background:var(--bg)}
+@media(max-width:500px){.scr{padding-top:calc(max(14px,env(safe-area-inset-top)) + 48px)}}
+.nav{position:absolute;top:0;left:0;right:0;z-index:25;padding:52px 16px 4px;min-height:100px;display:flex;align-items:center;gap:8px;transition:background .2s,box-shadow .2s}
+@media(max-width:500px){.nav{padding-top:max(14px,env(safe-area-inset-top));min-height:0}}
+.nav.solid{background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 .5px 0 var(--sep)}
+.nav h2{margin:0;font-size:17px;font-weight:600;flex:1;text-align:center;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav.show h2{opacity:1}
+.nav .side{width:96px;display:flex;gap:8px;flex:none}.nav .side.r{justify-content:flex-end}
+.scr.push{animation:pushIn .38s cubic-bezier(.2,.9,.3,1);box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.scr.pop{animation:popIn .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes pushIn{from{transform:translateX(100%)}}@keyframes popIn{from{transform:translateX(-28%);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.scr.push,.scr.pop{animation:none}}
+.scr::-webkit-scrollbar{display:none}
+.scr.chat{padding-bottom:204px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:48px;gap:8px}
+.top h2{margin:0;font-size:17px;font-weight:600;flex:1;text-align:center}
+.round{width:44px;height:44px;border-radius:50%;border:0;background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:0 1px 6px rgba(0,0,0,.08),inset 0 0 0 .5px var(--sep);display:grid;place-items:center;cursor:pointer;flex:none;color:var(--label);font-size:18px}
+.round.gold{color:var(--tint)}
+.ghost{width:44px;flex:none}
+h1{font-size:34px;line-height:1.1;margin:2px 0 14px;font-weight:700;letter-spacing:.2px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:9px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hero{border-radius:22px;padding:18px;background:var(--card)}
+.eyebrow{font-size:15px;font-weight:600;color:var(--tint)}
+.big{font:700 clamp(36px,10vw,44px)/1.1 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;margin:4px 0 2px;letter-spacing:-.5px}
+.up{color:var(--green);font-weight:600;font-size:14px}
+.mut{color:var(--label2)}.sm{font-size:14px}.xs{font-size:12px}.b{font-weight:600}.bb{font-weight:700}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.k{font-size:13px;color:var(--label2)}
+.v{font:700 21px/1.2 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:0}
+.seg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;min-height:32px}
+.seg button.on{background:var(--thumb);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.tile-btn{border:0;background:var(--card);border-radius:18px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--tint);font-size:12px;font-weight:500;cursor:pointer;flex:1}
+.nudge{border:0;border-radius:22px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer;text-align:left;width:100%;background:var(--card);color:var(--label)}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;color:#fff;font-size:18px}
+.ai{background:linear-gradient(135deg,#ff9f0a,#ff375f 35%,#bf5af2 70%,#0a84ff)}
+.badge{position:absolute;top:-4px;right:-5px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;border:2px solid var(--card)}
+.list .it{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:.5px solid var(--sep);cursor:pointer}
+.list .it:last-child{border-bottom:0}
+.ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
+.amt{text-align:right;white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.btn{border:0;border-radius:24px;padding:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:46px;font-size:15px}
+.btn.ok{background:var(--green);color:#fff}.btn.no{background:rgba(255,59,48,.12);color:var(--red)}.btn.alt{background:var(--fill);color:var(--label);flex:none;padding:12px 16px}.btn.gold{background:var(--tint);color:#fff}
+.flag{background:rgba(175,82,222,.1);color:var(--purple);border-radius:14px;padding:10px 12px;font-size:13px;display:flex;gap:8px}
+.chart{display:flex;gap:6px}
+.cols{flex:1;display:flex;align-items:flex-end;gap:2px;height:160px;border-bottom:.5px solid var(--sep)}
+.cols>div{flex:1;display:flex;flex-direction:column-reverse;gap:1px;height:100%;justify-content:flex-start}
+.ylab{display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--label2);height:160px;text-align:right}
+.xlab{display:flex;justify-content:space-between;font-size:11px;color:var(--label2);padding-right:40px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--label2)}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+.sec{font-size:15px;font-weight:600;margin:8px 4px -2px}
+.grp{background:var(--card);border-radius:22px;overflow:hidden}
+.grp .li{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;min-height:52px;position:relative}
+.grp .li+.li::before{content:"";position:absolute;top:0;left:52px;right:0;border-top:.5px solid var(--sep)}
+.sq{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none;font-size:15px}
+.gl{font-size:13px;color:var(--label2);margin:12px 16px 6px}
+.tabbar{position:absolute;left:14px;right:14px;bottom:12px;height:64px;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 8px 30px rgba(0,0,0,.12),inset 0 0 0 .5px var(--sep);display:flex;padding:4px;z-index:20}
+@media(max-width:500px){.tabbar{bottom:max(10px,env(safe-area-inset-bottom))}}
+.tabbar button{flex:1;border:0;background:none;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;font-weight:600;cursor:pointer;color:var(--label)}
+.tabbar button.on{background:var(--fill);color:var(--tint)}
+.tabbar svg.lucide{width:24px;height:24px}
+.chatbar{position:absolute;left:0;right:0;bottom:82px;padding:8px 0;z-index:19}
+@media(max-width:500px){.chatbar{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 70px)}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 .5px var(--sep);color:var(--purple);border-radius:18px;padding:8px 14px;font-size:14px;font-weight:500;cursor:pointer}
+.ask{display:flex;gap:8px;padding:0 16px;align-items:center}
+.ask input{flex:1;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0;box-shadow:inset 0 0 0 .5px var(--sep);border-radius:22px;padding:11px 16px;font-size:16px;outline:none}
+.ask .round{background:var(--tint);color:#fff;width:40px;height:40px}
+.msg{max-width:86%;border-radius:20px;padding:11px 14px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--tint);color:#fff;max-width:75%}
+.msg.bot{align-self:flex-start;background:var(--card)}
+.msg .pt{background:var(--fill);border-radius:12px;padding:10px;font-size:14px}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:40;display:flex;align-items:flex-end}
+.panel{position:relative;width:100%;height:93%;background:var(--bg);border-radius:30px 30px 0 0;padding:18px 16px 30px;overflow-y:auto;animation:up .3s cubic-bezier(.2,.9,.3,1)}
+.panel::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:36px;height:5px;border-radius:3px;background:var(--label3)}
+@keyframes up{from{transform:translateY(40%);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}}
+.panel .top button{border:0;background:var(--glass);box-shadow:inset 0 0 0 .5px var(--sep);border-radius:22px;padding:10px 16px;cursor:pointer;color:var(--tint);font-weight:500;min-height:44px}
+.panel .top button.dis{opacity:.35;pointer-events:none}
+.fl{font-size:13px;color:var(--label2);margin:18px 16px 7px}
+.fg{background:var(--card);border-radius:22px;overflow:hidden}
+.fg>*{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:50px;position:relative}
+.fg>*+*::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.fg input,.fg select{flex:1;background:none;border:0;outline:none;font-size:16px;padding:13px 0}
+.fg input::placeholder,.ask input::placeholder{color:var(--label3)}
+.fg select{text-align:right;text-align-last:right;color:var(--label2);appearance:none;cursor:pointer}
+.fg label{white-space:nowrap}
+.fg>button{background:none;border:0;color:var(--tint);cursor:pointer;text-align:left;font-size:16px;width:100%}
+.toast{position:absolute;top:62px;left:50%;transform:translateX(-50%);background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 8px 24px rgba(0,0,0,.15),inset 0 0 0 .5px var(--sep);padding:10px 16px;border-radius:20px;font-size:14px;font-weight:500;z-index:50;white-space:nowrap}
+svg.lucide{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.typing{color:var(--label2);font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 2px;text-align:center;margin-top:8px}
+.cal .wd{font-size:11px;color:var(--label2);font-weight:600;padding:4px 0}
+.cal button{border:0;background:none;padding:3px 0 5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-height:50px;border-radius:12px;color:var(--label)}
+.cal .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px}
+.cal .today .n{color:var(--red);font-weight:700}
+.cal .sel .n{background:var(--label);color:var(--card);font-weight:700}
+.cal .sel.today .n{background:var(--red);color:#fff}
+.cal .dots{display:flex;gap:2px;height:6px}.cal .dots i{width:5px;height:5px;border-radius:50%}
+.cal .mini{font-size:10px;font-weight:600;line-height:1}
+.ev{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:.5px solid var(--sep)}
+.bar4{width:4px;border-radius:2px;align-self:stretch;flex:none;display:block}
+svg.lucide{stroke-width:2.1}
+.card,.hero,.nudge,.tile-btn,.tool{transition:transform .2s}
+.card[data-act]:active,.hero[data-act]:active,.nudge:active,.tile-btn:active,.tool:active{transform:scale(.97);transition:transform .08s}
+.grp .li[data-act]:active,.list .it:active{background:var(--card2)}
+.btn:active,.chip:active,.round:active,.seg button:active{opacity:.55}
+.hind{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--label);z-index:21;pointer-events:none}
+@media(max-width:500px){.hind{display:none}}
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:12px;padding:0 10px;height:38px;color:var(--label2)}
+.search input{flex:1;border:0;background:none;outline:none;font-size:17px;color:var(--label)}
+.search input::placeholder{color:var(--label2)}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 0 0 .5px rgba(0,0,0,.04);transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
+.alertbg{position:absolute;inset:0;background:rgba(0,0,0,.3);z-index:60;display:grid;place-items:center;animation:fade .2s}
+.alertv{width:270px;border-radius:14px;background:light-dark(rgba(242,242,247,.9),rgba(44,44,46,.9));backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);text-align:center;overflow:hidden;animation:apop .25s cubic-bezier(.2,.9,.3,1)}
+.alertv .at{font-weight:600;font-size:17px;padding:19px 16px 3px}.alertv .am{font-size:13px;padding:0 16px 19px;line-height:1.35}
+.alertv .ab{display:flex;box-shadow:inset 0 .5px 0 var(--sep)}
+.alertv .ab button{flex:1;border:0;background:none;color:var(--tint);font-size:17px;min-height:44px;cursor:pointer}
+.alertv .ab button+button{box-shadow:inset .5px 0 0 var(--sep)}
+.alertv .ab button:active{background:var(--fill)}.alertv .ab .bold{font-weight:600}.alertv .ab .red{color:var(--red)}
+@keyframes apop{from{transform:scale(1.15);opacity:0}}@keyframes fade{from{opacity:0}}
+.banner{position:absolute;top:54px;left:10px;right:10px;z-index:55;border-radius:24px;padding:12px 14px;background:var(--glass);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 0 0 .5px var(--sep);display:flex;gap:11px;align-items:center;cursor:pointer;animation:drop .5s cubic-bezier(.2,.9,.3,1.1)}
+@media(max-width:500px){.banner{top:max(8px,env(safe-area-inset-top))}}
+.banner.out{transform:translateY(-140%);transition:transform .35s ease-in}
+@keyframes drop{from{transform:translateY(-140%)}}
+.appic{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#5e5ce6,#0a84ff);display:grid;place-items:center;color:#fff;flex:none;font-size:18px}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
+.tool{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:11px;font-weight:500;color:var(--label);text-align:center;line-height:1.15;padding:0}
+.tool .sq{width:52px;height:52px;border-radius:13px;font-size:24px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06)}
+.tool .sq svg.lucide{width:26px;height:26px}
+.rng{width:100%;accent-color:var(--tint);margin:8px 0 2px;height:28px}
+.home{border-radius:28px;padding:20px 14px 16px;background:linear-gradient(165deg,#30279a,#7d3fd0 45%,#ff7a59);display:flex;flex-direction:column;gap:18px;color:#fff}
+.lock{text-align:center}
+.lw{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.lw b{font-size:14px}.lw span{font-size:10px;opacity:.85}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wg{background:var(--card);color:var(--label);border-radius:22px;padding:13px;display:flex;flex-direction:column;gap:3px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.wg.sm{aspect-ratio:1;justify-content:space-between}.wg.md{grid-column:span 2;gap:8px}
+.unread{width:9px;height:9px;border-radius:50%;background:var(--tint);flex:none}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device" id="dev">
+    <div class="island"></div>
+    <div class="sbar"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 12l2.6-3a3.6 3.6 0 0 0-5.2 0zM3.3 6.8l1.4 1.5a4.7 4.7 0 0 1 6.6 0l1.4-1.5a6.8 6.8 0 0 0-9.4 0zM.5 3.7l1.4 1.5a8.7 8.7 0 0 1 12.2 0l1.4-1.5a10.8 10.8 0 0 0-15 0z"/></svg><svg viewBox="0 0 27 12" style="height:12.5px"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" style="stroke:var(--label);opacity:.4"/><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="24.5" y="4" width="1.8" height="4" rx=".9" style="opacity:.4"/></svg></span></div>
+    <div class="scr" id="scr"><h1>Trilok Owner</h1><p class="mut">Loading the demo…</p></div>
+    <div class="nav" id="nav"></div>
+    <div id="chatbar"></div>
+    <nav class="tabbar" id="tabbar"></nav>
+    <div id="sheet"></div>
+    <div id="toast"></div>
+    <div id="banner"></div>
+    <div id="alert"></div>
+    <div class="hind"></div>
+  </div>
+  <div class="cap"><b>Trilok Owner</b> · interactive iPhone demo with sample data. Tap anything.</div>
+</div>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+const C={brass:'#007aff',gym:'#ff9500',good:'#34c759',bad:'#ff3b30',muted:'var(--label2)',paper:'var(--label)',blue:'#5ac8fa',ink:'#fff',mid:'var(--fill)',line:'var(--sep)',ai:'#af52de',hotel:'#5856d6',gray:'#8e8e93'};
+const BIZ={hotel:{name:'Hotel Trilok',color:C.hotel,icon:'building-2'},gym:{name:'RDX Gym',color:C.gym,icon:'dumbbell'}};
+const inr=(v,c)=>{if(c){if(v>=1e5)return'₹'+(v/1e5).toFixed(2)+'L';if(v>=1e3)return'₹'+(v/1e3).toFixed(1)+'K'}return'₹'+Math.round(v).toLocaleString('en-IN')};
+const num=v=>Math.round(v).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,s='')=>`<i data-lucide="${n}" style="${s}"></i>`;
+const day=(ago,h)=>new Date(Date.now()-(ago*24+12-h)*3600e3);
+const fdate=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const ago=d=>{const h=Math.round((Date.now()-d)/3600e3);return h<24?h+' hours ago':h<48?'yesterday':Math.round(h/24)+' days ago'};
+
+/* ---------- sample data ---------- */
+const T=(title,cat,biz,amt,inc,acc,src,d,x={})=>Object.assign({id:Math.random().toString(36).slice(2),title,cat,biz,amt,inc,acc,src,date:d,by:'Auto',status:'approved',appr:'Auto-approved (under ₹5,000 rule)',note:null,flag:null},x);
+const S={
+ tab:'home',stack:[],cashInc:1,wi:null,priced:{},stockScope:'all',ordered:{},replied:{},read:{},q:'',notif:{brief:1,appr:1,big:1,cash:1,weekly:0},cy:2026,cm:11,cd:6,calmode:'events',calscope:'all',ledger:'all',insight:'pnl',scope:'all',period:'month',hbiz:'hotel',sheet:null,typing:false,
+ txns:[
+  T('Room 204 · 2 nights','Room revenue','hotel',7800,1,'UPI','Booking #1182',day(0,3)),
+  T('Annual plan · Rahul S.','Membership','gym',14000,1,'Razorpay','Gym app',day(0,2)),
+  T('Electricity bill – Nov','Utilities','hotel',38400,0,'HDFC','Telegram photo',day(0,1),{by:'You',appr:'You',flag:'38% higher than November bill.'}),
+  T('Restaurant dinner','F&B','hotel',5620,1,'Cash','Folio',day(1,9)),
+  T('Whey protein stock','Supplements','gym',22000,0,'HDFC','Bank import',day(1,6),{by:'Vikram (Gym trainer)',appr:'You'}),
+  T('Booking.com payout','OTA revenue','hotel',46250,1,'HDFC','Bank import',day(1,4)),
+  T('PT sessions · 8 pack','Personal training','gym',6400,1,'UPI','Gym app',day(2,8)),
+  T('Housekeeping salaries','Salary','hotel',64000,0,'HDFC','Recurring',day(2,5),{appr:'You (recurring rule)'}),
+  T('Treadmill service','Maintenance','gym',3500,0,'Cash','Telegram',day(3,7),{by:'Vikram (Gym trainer)'}),
+  T('Corporate · Infra Ltd','Corporate','hotel',31500,1,'HDFC','Invoice INV-552',day(3,3)),
+  T('Instagram ads','Marketing','gym',5000,0,'Card','Bank import',day(4,6)),
+  T('Plumber · bathroom leak R-112','Maintenance','hotel',6800,0,'Cash','Staff app',day(0,4),{by:'Suresh (Manager)',status:'pending',appr:null,note:'Leak under sink, guest complained. Paid from petty cash.',flag:'Usual plumber charge is ₹2,500–4,000. This is 70% higher.'}),
+  T('Refund · Booking #1176','Refund','hotel',4200,0,'UPI','Front desk',day(0,2),{by:'Neha (Front desk)',status:'pending',appr:null,note:'Guest checked out early, 1 night refund requested.'}),
+  T('Discount 25% · Annual plan','Discount','gym',3500,0,'—','Gym desk',day(0,1),{by:'Vikram (Gym trainer)',status:'pending',appr:null,note:'Corporate group of 4 joining together.',flag:'Max discount allowed without owner approval is 10%.'}),
+  T('Kitchen gas cylinders ×3','Supplies','hotel',5850,0,'HDFC','Staff app',day(1,2),{by:'Ramesh (Chef)',status:'pending',appr:null,note:'Monthly stock.'}),
+ ],
+ msgs:[{me:0,text:"Morning! Here's what I noticed this week:",pts:[
+  'Hotel electricity ₹38,400, up 38% vs Nov. Rooms 201–206 AC ran while empty (checked against occupancy).',
+  'Next weekend occupancy is only 31%. Last year the same weekend was 64%.',
+  "9 RDX members expire this week, and 5 haven't visited in 14+ days. They're likely to leave.",
+  'Gym profit up 12%. The Instagram ads (₹5,000) brought 11 sign-ups, about ₹450 per member.']}]
+};
+const series=[];
+for(let d=1;d<=30;d++){const w=d,we=d%7==5||d%7==6;
+ series.push({d,b:'hotel',inc:38000+9000*Math.sin(w/3)+(we?22000:0)+w*300,exp:24000+5000*Math.cos(w/2.5)+(d==1?60000:0)});
+ series.push({d,b:'gym',inc:9000+4000*Math.sin(w/2)+(d%10==1?25000:0),exp:5500+2000*Math.cos(w/3)});}
+const tot=(k,b)=>series.filter(p=>!b||p.b==b).reduce((a,p)=>a+p[k],0);
+const pending=()=>S.txns.filter(t=>t.status=='pending');
+
+const STATS={hotel:{week:[186,142,44,0,8420,3180,64,6850,8.2],month:[742,560,182,0,8420,3180,248,6420,12.6],year:[8960,6410,2550,0,8420,3180,2410,6110,21.4]},
+ gym:{week:[412,11,6,4,1940,1120,38,1380,2.1],month:[412,47,29,31,1940,1120,162,1380,4.0],year:[412,520,310,290,1940,1120,1480,1290,18.0]}};
+const mk=a=>({cust:a[0],nw:a[1],ret:a[2],lost:a[3],all:a[4],users:a[5],sign:a[6],avg:a[7],chg:a[8]});
+const stats=(s,p)=>{if(s!='all')return mk(STATS[s][p]);const h=mk(STATS.hotel[p]),g=mk(STATS.gym[p]);
+ return{cust:h.cust+g.cust,nw:h.nw+g.nw,ret:h.ret+g.ret,lost:h.lost+g.lost,all:h.all+g.all,users:h.users+g.users,sign:h.sign+g.sign,avg:(h.avg*h.cust+g.avg*g.cust)/(h.cust+g.cust),chg:(h.chg+g.chg)/2}};
+const BUCKETS={week:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],month:['W1','W2','W3','W4','W5'],year:['J','F','M','A','M','J','J','A','S','O','N','D']};
+const PLABEL={week:'this week',month:'this month',year:'this year'};
+const SOURCES={hotel:[['Booking.com',.28],['Direct website',.24],['MakeMyTrip',.18],['Corporate',.14],['Instagram',.09],['Walk-in',.07]],
+ gym:[['Walk-in',.34],['Instagram',.26],['Referral',.22],['Google',.12],['Corporate',.06]],
+ all:[['OTA (Booking/MMT)',.31],['Direct website',.19],['Instagram',.15],['Walk-in',.15],['Corporate',.11],['Referral',.09]]};
+
+const Cp=(name,biz,ch,icon,st,ago,len,spend,reach,clicks,leads,cust,rev,buddy)=>({name,biz,ch,icon,st,ago,len,spend,reach,clicks,leads,cust,rev,buddy});
+const CAMPS=[
+ Cp('New Year Staycation 2027','hotel','Instagram + Meta ads','camera','Live',5,30,18000,64000,2310,182,38,241000,'Best performer this month at 13× return. Add ₹10K more budget before 20 Dec, when New Year bookings peak.'),
+ Cp('Weekday Corporate Rate','hotel','Email + WhatsApp','briefcase','Live',12,60,4500,1200,310,41,9,112500,"Cheap and works. 6 past corporate clients haven't been contacted yet. Send them a follow-up."),
+ Cp('Book Direct & Save 10%','hotel','Website + Google','globe','Live',40,90,22000,41000,3900,260,71,386000,'Saved about ₹48K in OTA commission this month. Keep it running.'),
+ Cp('Booking.com Genius Deal','hotel','Booking.com','bed-double','Ended',75,30,31000,0,0,0,54,210000,'Brought guests, but commission plus discount ate 27% of revenue. Prefer direct campaigns.'),
+ Cp('Diwali Family Package','hotel','Instagram','sparkles','Ended',50,14,12000,38000,1420,96,22,158000,'Good 13× return. Repeat it for Holi with the same creative.'),
+ Cp('New Year, New You – 3 months','gym','Instagram reels','flame','Scheduled',-20,31,15000,0,0,0,0,0,'January brings 2.4× more gym sign-ups. Start ads on 26 Dec, not 1 Jan.'),
+ Cp('Bring a Friend – 1 month free','gym','Referral','users','Live',18,45,2000,412,0,58,19,66500,'Cheapest way to get members, at ₹105 each. Remind members by WhatsApp every Monday.'),
+ Cp('Instagram Transformation Ads','gym','Instagram + Meta ads','camera','Live',25,30,5000,22000,880,64,11,38500,'OK at 7.7× return, but 64 leads only made 11 members. Call leads within 1 hour to convert more.'),
+ Cp("Google Search – 'gym near me'",'gym','Google Ads','search','Ended',90,30,9000,15000,640,22,4,14000,"Weak at 1.6× return. Don't repeat it. Put the money into referrals."),
+];
+const PDAYS={week:7,month:30,year:365};
+const camps=()=>CAMPS.map((c,i)=>({...c,i})).filter(c=>(S.scope=='all'||c.biz==S.scope)&&(c.st!='Ended'||c.ago-c.len<PDAYS[S.period]));
+const stColor={Live:C.good,Scheduled:C.brass,Ended:C.gray};
+
+/* ---------- small pieces ---------- */
+const seg=(k,opts,cls='')=>`<div class="seg ${cls}">${opts.map(([v,l])=>`<button data-act="set" data-k="${k}" data-v="${v}" class="${S[k]==v?'on':''}">${l}</button>`).join('')}</div>`;
+const scopeSeg=()=>seg('scope',[['all','All'],['hotel','Hotel Trilok'],['gym','RDX Gym']]);
+const periodSeg=()=>seg('period',[['week','Week'],['month','Month'],['year','Year']]);
+const kpi=(t,v,sub,col)=>`<div class="card"><div class="k ell">${t}</div><div class="v">${v}</div>${sub?`<div class="xs b ell" style="color:${col||C.muted}">${sub}</div>`:''}</div>`;
+const buddyTip=t=>`<div class="flag" style="font-size:13px;padding:12px;border-radius:14px">${ic('sparkles')}<span>${t}</span></div>`;
+const meter=(p,col)=>`<div class="bar"><i style="width:${Math.min(100,p*100)}%;background:${col}"></i></div>`;
+const approvalsBanner=()=>{const p=pending();if(!p.length)return'';const sum=p.reduce((a,t)=>a+t.amt,0);
+ return`<button class="nudge" data-act="push" data-page="approvals"><div class="dot" style="background:${C.bad}">${ic('shield-check')}<span class="badge">${p.length}</span></div><div class="sp"><div class="b">${p.length} waiting for your approval</div><div class="sm mut">${inr(sum)} in staff expenses, refunds and discounts</div></div>${ic('chevron-right','color:var(--label3)')}</button>`};
+const txnRow=t=>{const col=t.inc?C.good:C.bad,rej=t.status=='rejected';
+ return`<div class="it" data-act="push" data-page="txn" data-id="${t.id}"><div class="ico" style="background:${col}22;color:${col}">${ic(t.inc?'arrow-down-left':'arrow-up-right')}</div>
+ <div class="sp"><div class="b ell">${esc(t.title)}</div><div class="xs mut ell"><span style="color:${BIZ[t.biz].color}">●</span> ${esc(t.cat)} · ${esc(t.acc)} · ${esc(t.src)}</div></div>
+ <div class="amt"><div class="b" style="color:${t.inc?C.good:C.paper};${rej?'text-decoration:line-through':''}">${t.inc?'+':'−'}${inr(t.amt)}</div><div class="xs" style="color:${rej?C.bad:C.muted}">${rej?'Rejected':fdate(t.date)}</div></div></div>`};
+
+/* ---------- tabs ---------- */
+function home(){
+ const inc=plSum('hotel','rev','month')+plSum('gym','rev','month'),exp=plSum('hotel','exp','month')+plSum('gym','exp','month');
+ const h=series.filter(p=>p.b=='hotel'),g=series.filter(p=>p.b=='gym'),max=100000;
+ const pts=(arr)=>arr.map((v,i)=>`${(i/29*300).toFixed(1)},${(140-v/max*140).toFixed(1)}`).join(' L');
+ const top=h.map((p,i)=>p.inc+g[i].inc),bot=h.map(p=>p.inc);
+ return{title:'Good morning',large:1,add:1,cal:1,bell:1,body:`
+ <div class="hero" data-act="pnl" style="cursor:pointer"><div class="eyebrow">Net profit · December ${ic('chevron-right')}</div><div class="big">${inr(inc-exp)}</div><div class="up">${ic('arrow-up-right')} 18.4% vs November</div>
+ <div class="row" style="margin-top:14px;align-items:flex-start">${[['Money in',inr(inc,1),C.good,'arrow-down-left'],['Money out',inr(exp,1),C.bad,'arrow-up-right'],['Cash + bank','₹6.82L',C.paper,'landmark']].map(([t,v,c,i])=>`<div class="sp"><div class="xs mut">${ic(i)} ${t}</div><div class="bb" style="color:${c};font-size:16px">${v}</div></div>`).join('')}</div></div>
+ <button class="nudge" data-act="tab" data-v="buddy"><div class="dot ai">${ic('sparkles')}</div><div class="sp"><div class="b">Buddy's take today</div><div class="sm mut">Electricity is up 38% vs last month and next weekend's occupancy is only 31%. Tap for 3 fixes.</div></div>${ic('chevron-right','color:var(--label3)')}</button>
+ ${approvalsBanner()}
+ <div class="g2">${['hotel','gym'].map(b=>`<div class="card" data-act="biz" data-v="${b}" style="cursor:pointer"><div class="xs b" style="color:${BIZ[b].color}">${ic(BIZ[b].icon)} ${BIZ[b].name}</div><div class="v" style="font-size:22px">${inr(plNet(b,'month'),1)}</div><div class="xs mut">${b=='hotel'?'Occupancy 72% · ADR ₹3,940':'412 active · 9 expiring'}</div></div>`).join('')}</div>
+ <div class="card" data-act="biz" data-v="all" style="cursor:pointer"><div class="row"><div class="b sp">Customers this month</div><span class="xs b" style="color:${C.good}">▲ 8.3%</span></div>
+ <div class="row">${[['Hotel guests',num(stats('hotel','month').cust),C.hotel],['New gym members',num(stats('gym','month').nw),C.gym],['App users',num(stats('all','month').users),C.paper]].map(([t,v,c])=>`<div class="sp"><div class="bb" style="font-size:19px;color:${c}">${v}</div><div class="xs mut">${t}</div></div>`).join('')}</div>
+ <div class="sm mut" style="border-top:1px solid ${C.line};padding-top:9px">${ic('megaphone','color:'+C.brass)} 5 campaigns live · ₹51.5K spent · 16.4× return</div></div>
+ <div class="card"><div class="row"><div class="b sp">Smart tools</div><span class="xs mut">by Buddy</span></div><div class="tools">${TOOLS.map(([p,l,i,c])=>`<button class="tool" data-act="push" data-page="${p}"><span class="sq" style="background:${c};position:relative">${ic(i)}${p=='alerts'&&unreadAlerts()?`<span class="badge" style="border-color:var(--card)">${unreadAlerts()}</span>`:''}</span>${l}</button>`).join('')}</div></div>
+ <div class="card"><div class="b">Daily money in – 30 days</div>
+ <div class="chart"><svg viewBox="0 0 300 140" preserveAspectRatio="none" style="flex:1;height:160px">
+ ${[0,1,2,3].map(i=>`<line x1="0" x2="300" y1="${i*35}" y2="${i*35}" style="stroke:var(--sep)" vector-effect="non-scaling-stroke"/>`).join('')}
+ <path d="M0,140 L${pts(top)} L300,140 Z" fill="${C.gym}" opacity=".85"/><path d="M0,140 L${pts(bot)} L300,140 Z" fill="${C.hotel}"/></svg>
+ <div class="ylab"><span>₹1L</span><span>₹75K</span><span>₹50K</span><span>₹25K</span><span>0</span></div></div>
+ <div class="legend"><span style="--c:${C.hotel}">Hotel Trilok</span><span style="--c:${C.gym}">RDX Gym</span></div></div>
+ <div class="card" data-act="push" data-page="calendar" style="cursor:pointer"><div class="row"><div class="b sp">Coming up</div><span class="sm" style="color:${C.brass}">Calendar ${ic('chevron-right')}</span></div>
+ ${upcoming().map(e=>`<div class="row"><div style="width:40px;text-align:center;flex:none"><div class="xs b" style="color:${C.bad}">${e.dt.toLocaleDateString('en-IN',{weekday:'short'}).toUpperCase()}</div><div class="bb" style="font-size:20px">${e.dt.getDate()}</div></div><span class="bar4" style="background:${KC[e.kind]};height:34px"></span><div class="sp"><div class="sm b ell">${esc(e.title)}</div><div class="xs mut ell">${esc(e.time)} · ${BIZ[e.biz].name}</div></div>${e.amt?`<span class="sm b" style="color:${e.amt>0?C.good:C.paper}">${e.amt>0?'+':'−'}${inr(Math.abs(e.amt),1)}</span>`:''}</div>`).join('')}</div>
+ <div class="row">${[['Add expense','circle-minus','add'],['Scan bill','scan-line','scan'],['Import bank','download','toast']].map(([t,i,a])=>`<button class="tile-btn" data-act="${a}" data-msg="Bank import opens your statement file in the real app">${ic(i,'width:22px;height:22px')}${t}</button>`).join('')}</div>
+ <div class="card"><div class="b">Today at a glance</div>
+ ${[['key-round','6 check-ins · 4 check-outs',C.brass],['calendar-clock','9 gym memberships expire this week',C.gym],['zap','Rent ₹1,20,000 due in 3 days',C.bad],['badge-check','Corporate invoice INV-552 paid',C.good]].map(([i,t,c])=>`<div class="row sm">${ic(i,'color:'+c)}<span>${t}</span></div>`).join('')}</div>
+ <div class="xs mut" style="text-align:center">Demo with sample numbers</div>`}}
+
+function money(){
+ const list=S.txns.filter(t=>t.status!='pending'&&(S.ledger=='all'||t.biz==S.ledger)).sort((a,b)=>b.date-a.date);
+ const ok=list.filter(t=>t.status!='rejected');
+ return{title:'Money in & out',large:1,add:1,body:`
+ <label class="search">${ic('search')}<input id="msearch" type="search" placeholder="Search" value="${esc(S.q)}" autocomplete="off"></label>
+ ${seg('ledger',[['all','All'],['hotel','Hotel Trilok'],['gym','RDX Gym']])}
+ ${approvalsBanner()}
+ <div class="g2">${kpi('Money in',`<span style="color:${C.good}">${inr(ok.filter(t=>t.inc).reduce((a,t)=>a+t.amt,0))}</span>`)}${kpi('Money out',`<span style="color:${C.bad}">${inr(ok.filter(t=>!t.inc).reduce((a,t)=>a+t.amt,0))}</span>`)}</div>
+ <div class="card list" id="mlist" style="padding:7px 15px">${list.filter(t=>!S.q||(t.title+t.cat+t.acc+t.src).toLowerCase().includes(S.q.toLowerCase())).map(txnRow).join('')||'<div class="sm mut" style="padding:14px 0;text-align:center">No results</div>'}</div>
+ <div class="card"><div class="b" style="color:${C.brass}">${ic('message-circle-warning')} Needs your review</div><div class="sm mut">3 bank entries couldn't be auto-matched: ₹2,360 "AMZN PAY", ₹11,800 "NEFT-SHARMA", ₹499 "GOOGLE*"</div></div>`}}
+
+function business(){
+ let body=seg('insight',[['pnl','Profit & loss'],['customers','Customers'],['marketing','Marketing'],['health','Health']]);
+ body+= S.insight=='pnl'?pnl(): S.insight=='customers'?customers(): S.insight=='marketing'?marketing():health();
+ return{title:'Business',large:1,body};
+}
+
+function customers(){
+ const st=stats(S.scope,S.period),gym=S.scope=='gym',p=S.period;
+ const b=BUCKETS[p],n=b.length,cols=b.map((l,i)=>{const w=1+.35*Math.sin(i*1.3)+(p=='week'&&i>=4?.5:0);return{l,nw:Math.max(1,st.nw/n*w),rt:Math.max(1,st.ret/n*(2-w*.8))}});
+ const mx=Math.max(...cols.map(c=>c.nw+c.rt))*1.1;
+ const src=SOURCES[S.scope];
+ const tip=gym?"Referrals bring members who stay 2× longer than Instagram sign-ups. Push 'Bring a Friend'.":S.scope=='hotel'?"Only 24% of guests come back. A 'welcome back' WhatsApp 30 days after checkout could add ~40 stays a month.":'112 hotel guests also live within 5 km. Offer them a gym trial pass, a cheap way to get members.';
+ return`${scopeSeg()}${periodSeg()}
+ <div class="hero"><div class="eyebrow">Customers ${PLABEL[p]}</div><div class="big">${num(st.cust)}</div><div class="sm mut">${gym?'active members':S.scope=='hotel'?'guests stayed':'hotel guests + active gym members'}</div><div class="up" style="margin-top:6px">${ic('arrow-up-right')} ${st.chg.toFixed(1)}% vs last ${p}</div></div>
+ <div class="g2">
+ ${kpi('New customers',num(st.nw),'first time '+PLABEL[p],C.good)}
+ ${kpi(gym?'Renewals':'Returning',num(st.ret),Math.round(st.ret/(st.nw+st.ret)*100)+'% of total')}
+ ${kpi('Total customers ever',num(st.all),'since opening')}
+ ${kpi('Registered users',num(st.users),'+'+num(st.sign)+' sign-ups '+PLABEL[p],C.good)}
+ ${kpi('Avg spend / customer',inr(st.avg),gym?'per month':'per stay')}
+ ${gym?kpi('Members who left',num(st.lost),"didn't renew",C.bad):kpi('Left a review',num(st.cust*.31),'avg 4.6 ★',C.brass)}</div>
+ <div class="card"><div class="b">New vs returning, ${PLABEL[p]}</div>
+ <div class="chart"><div class="cols" style="gap:${n>8?3:8}px">${cols.map(c=>`<div><i style="display:block;height:${c.nw/mx*100}%;background:${C.brass};border-radius:3px"></i><i style="display:block;height:${c.rt/mx*100}%;background:${C.blue};border-radius:3px 3px 0 0"></i></div>`).join('')}</div>
+ <div class="ylab"><span>${num(mx)}</span><span>${num(mx/2)}</span><span>0</span></div></div>
+ <div class="xlab" style="padding-right:${String(num(mx)).length*6+6}px">${b.map(l=>`<span>${l}</span>`).join('')}</div>
+ <div class="legend"><span style="--c:${C.brass}">New</span><span style="--c:${C.blue}">${gym?'Renewals':'Returning'}</span></div></div>
+ ${S.scope=='all'?`<div class="card"><div class="b">By business</div>${['hotel','gym'].map(x=>{const s=stats(x,p);return`<div class="row">${ic(BIZ[x].icon,'color:'+BIZ[x].color)}<div class="sp"><div class="b sm">${BIZ[x].name}</div><div class="xs mut">${num(s.nw)} new · ${num(s.ret)} returning · ${num(s.users)} app users</div></div><div class="bb">${num(s.cust)}</div></div>`}).join('')}</div>`:''}
+ <div class="card"><div class="b">Where customers come from</div>${src.map(([l,f])=>`<div><div class="row sm" style="margin-bottom:5px"><span class="sp">${l}</span><span class="b">${num((st.nw+st.ret)*f)} · ${Math.round(f*100)}%</span></div>${meter(f/.35,S.scope=='gym'?C.gym:S.scope=='hotel'?C.hotel:C.brass)}</div>`).join('')}</div>
+ ${buddyTip('Buddy: '+tip)}`;
+}
+
+function marketing(){
+ const list=camps(),run=list.filter(c=>c.st!='Scheduled');
+ const spend=run.reduce((a,c)=>a+c.spend,0),rev=list.reduce((a,c)=>a+c.rev,0),won=list.reduce((a,c)=>a+c.cust,0),leads=list.reduce((a,c)=>a+c.leads,0);
+ const mx=Math.max(1,...run.map(c=>c.rev));
+ return`${scopeSeg()}${periodSeg()}
+ <div class="g2">${kpi('Spent on marketing',inr(spend,1),run.length+' campaigns run')}${kpi('Revenue from campaigns',inr(rev,1),(spend?rev/spend:0).toFixed(1)+'× return',C.good)}${kpi('Leads',num(leads),'enquiries & sign-ups')}${kpi('Customers won',num(won),inr(won?spend/won:0)+' each',C.brass)}</div>
+ <div class="card"><div class="b">Spend vs revenue by campaign</div>
+ ${run.map(c=>`<div><div class="xs mut ell" style="margin-bottom:4px">${esc(c.name)}</div><div style="display:flex;flex-direction:column;gap:3px"><div class="row xs"><div class="bar sp" style="height:9px"><i style="width:${c.rev/mx*100}%;background:${BIZ[c.biz].color}"></i></div><span style="width:52px;text-align:right">${inr(c.rev,1)}</span></div><div class="row xs"><div class="bar sp" style="height:9px"><i style="width:${Math.max(1,c.spend/mx*100)}%;background:${C.bad}"></i></div><span style="width:52px;text-align:right" class="mut">${inr(c.spend,1)}</span></div></div></div>`).join('')}
+ <div class="legend"><span style="--c:${C.hotel}">Hotel revenue</span><span style="--c:${C.gym}">Gym revenue</span><span style="--c:${C.bad}">Spend</span></div></div>
+ ${['Live','Scheduled','Ended'].map(st=>{const g=list.filter(c=>c.st==st);return g.length?`<div class="sec" style="color:${stColor[st]}">${st}</div>`+g.map(campRow).join(''):''}).join('')}
+ <button class="btn gold" data-act="toast" data-msg="Campaign builder comes in the full app">${ic('plus')} New campaign</button>`;
+}
+const campRow=c=>{const sch=c.st=='Scheduled',roi=c.rev/c.spend;
+ return`<div class="card" data-act="push" data-page="camp" data-id="${c.i}" style="cursor:pointer"><div class="row"><div class="ico" style="width:38px;height:38px;background:${BIZ[c.biz].color}22;color:${BIZ[c.biz].color}">${ic(c.icon)}</div><div class="sp"><div class="b ell">${esc(c.name)}</div><div class="xs mut ell">${BIZ[c.biz].name} · ${c.ch}</div></div>${ic('chevron-right','color:var(--label3)')}</div>
+ <div class="row">${[['Spent',inr(c.spend,1)],['Customers',sch?'—':num(c.cust)],['Revenue',sch?'—':inr(c.rev,1)],['Return',sch?'—':roi.toFixed(1)+'×',roi>=5?C.good:roi>=3?C.brass:C.bad]].map(([k,v,col])=>`<div class="sp"><div class="xs mut">${k}</div><div class="sm bb" style="color:${col||C.paper}">${v}</div></div>`).join('')}</div></div>`};
+
+function health(){
+ const b=S.hbiz,data=series.filter(p=>p.b==b),mx=Math.max(...data.map(p=>Math.max(p.inc,p.exp)))*1.05;
+ const K=b=='hotel'?[['Occupancy','72%','▲ 6 pts',1],['ADR','₹3,940','▲ ₹210',1],['RevPAR','₹2,837','▲ 11%',1],['Cost / room night','₹1,610','▲ 9% (power)',0]]:[['Active members','412','▲ 23 this month',1],['Renewal rate','64%','▼ 7 pts',0],['Revenue / member','₹1,380','▲ ₹90',1],['Members who left','31','▲ 12 vs Nov',0]];
+ const E=b=='hotel'?[['Salaries',38],['Electricity',22],['OTA commission',16],['F&B stock',14],['Other',10]]:[['Rent',35],['Trainers',30],['Supplements',18],['Marketing',9],['Other',8]];
+ const EC=[C.hotel,C.gym,C.good,C.blue,C.gray];let acc=0;
+ const CH=b=='hotel'?[['Direct / website',.34],['Booking.com',.28],['MakeMyTrip',.18],['Corporate',.14],['Walk-in',.06]]:[['Memberships',.61],['Personal training',.22],['Supplements',.12],['Day passes',.05]];
+ return`${seg('hbiz',[['hotel','Hotel Trilok'],['gym','RDX Gym']])}
+ <div class="g2">${K.map(([t,v,s,g])=>kpi(t,v,s,g?C.good:C.bad)).join('')}</div>
+ <div class="card"><div class="b">In vs out – last 30 days</div><div class="chart"><div class="cols">${data.map(p=>`<div style="flex-direction:row;align-items:flex-end;gap:0"><i style="flex:1;height:${p.inc/mx*100}%;background:${BIZ[b].color};border-radius:2px 2px 0 0"></i><i style="flex:1;height:${p.exp/mx*100}%;background:${C.bad};opacity:.8;border-radius:2px 2px 0 0"></i></div>`).join('')}</div><div class="ylab"><span>${inr(mx,1)}</span><span>${inr(mx/2,1)}</span><span>0</span></div></div>
+ <div class="legend"><span style="--c:${BIZ[b].color}">Money in</span><span style="--c:${C.bad}">Money out</span></div></div>
+ <div class="card"><div class="b">Where the money goes</div><div class="row" style="gap:18px"><svg viewBox="0 0 42 42" style="width:130px;height:130px;flex:none;transform:rotate(-90deg)">${E.map(([l,p],i)=>{const s=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${EC[i]}" stroke-width="6" stroke-dasharray="${p-1} ${101-p}" stroke-dashoffset="${-acc}"/>`;acc+=p;return s}).join('')}</svg>
+ <div class="sp" style="display:flex;flex-direction:column;gap:6px">${E.map(([l,p],i)=>`<div class="row xs"><span style="width:9px;height:9px;border-radius:3px;background:${EC[i]}"></span><span class="sp">${l}</span><b>${p}%</b></div>`).join('')}</div></div></div>
+ <div class="card"><div class="b">${b=='hotel'?'Revenue by channel':'Revenue by stream'}</div>${CH.map(([l,f])=>`<div><div class="row sm" style="margin-bottom:5px"><span class="sp">${l}</span><b>${Math.round(f*100)}%</b></div>${meter(f,BIZ[b].color)}</div>`).join('')}</div>`;
+}
+
+function buddy(){
+ return{title:'Buddy',large:1,lock:1,chat:1,body:`<div style="display:flex;flex-direction:column;gap:12px">${S.msgs.map(m=>m.me?`<div class="msg me">${esc(m.text)}</div>`:`<div class="msg bot"><div class="xs b" style="color:${C.ai}">${ic('sparkles')} Buddy</div><div>${esc(m.text)}</div>${(m.pts||[]).map(p=>`<div class="pt">${esc(p)}</div>`).join('')}</div>`).join('')}${S.typing?`<div class="typing">${ic('loader-circle')} Checking your numbers…</div>`:''}</div>`};
+}
+const ANS=[
+ [/profit|loss/,'Profit & loss, December so far:',['Net profit ₹9.29L on ₹20.98L revenue, a 44% margin (+18.4% vs Nov).','Hotel Trilok: ₹7.29L profit, 47% margin. RDX Gym: ₹2.00L profit, 36% margin.','Losing money: supplements counter (−₹8K), gym Google ads (−₹9K) and Booking.com Genius deal (27% of its revenue).','Biggest gain: corporate stays (+₹62K).']],
+ [/cash|forecast|short/,'Cash for the next 90 days:',['You have ₹6.82L today. January salaries, rent and the renovation instalment all land in the first half of January.','The lowest point is 15 Dec, when the renovation instalment and advance tax go out together. Cash dips just under your ₹2L safety line.','Fix: collect the Sharma wedding balance before 15 Dec, or move the renovation payment to 20 Dec.']],
+ [/price|rate|pricing/,'Room prices for the next 2 weeks:',['You are about ₹1,200 cheaper than 3 nearby hotels on 25–26 Dec, your busiest nights.','Weekday nights under 64% full: drop ₹400 to fill rooms.','Open Smart pricing to see each night and accept the suggestions in one tap.']],
+ [/wrong/,'3 things are hurting profit this month:',['1. OTA commission is ₹74,000, 16% of hotel spend. 28% of bookings come via Booking.com at 18% commission.','2. Gym renewal rate fell from 71% to 64%. Most of the members who left joined in the Aug promo.','3. Weekday occupancy is 58% vs 89% on weekends. 14 empty room-nights a week is about ₹55K/week lost.']],
+ [/sales|improve/,"Here's what I'd do, highest impact first:",['Run a weekday corporate rate (₹3,200) and pitch it to your 6 past corporate clients. Est. +₹1.8L/month.',"Send repeat guests a WhatsApp 'book direct, get 10% off'. Moving 10% of OTA bookings to direct saves ~₹13K/month.",'Call the 9 expiring members today and offer 3 free PT sessions on renewal. Saving 5 of them keeps ~₹35K.','Bundle a gym day-pass with hotel stays. It costs you almost nothing and adds value for guests.']],
+ [/cut|cost/,"Costs you can cut without hurting guests:",['Keycard power-cut in rooms. Est. save ₹9–12K/month on electricity.','Supplement stock: ₹22K bought but only ₹14K sold in 30 days. Order every 2 weeks instead.',"3 software subscriptions (₹2,860/month) haven't been used in 60 days."]],
+ [/compare|nov/,'December so far vs November (same days):',['Money in: ₹14.9L vs ₹13.1L (+13.7%)','Money out: ₹8.6L vs ₹8.2L (+4.9%)','Net profit: ₹6.3L vs ₹4.9L (+28%)','Biggest jump: corporate stays (+₹62K)']],
+ [/campaign|market/,'Your marketing this month:',['Best: Weekday Corporate Rate at 25× return, and Book Direct at 17.5×.','Weakest: Google "gym near me" at 1.6×. Stop it and move the ₹9K to referrals.','Gym leads convert at only 17%. Calling leads within 1 hour usually doubles that.']],
+ [/customer|guest|member/,'Customers this month:',['742 hotel guests (182 came back) and 412 active gym members.','47 new gym members, but 31 left. Net growth is only 16.','Hotel repeat rate is 24%. Most hotels like yours reach 30–35% with a simple loyalty offer.']],
+];
+function answer(q){const l=q.toLowerCase();const a=ANS.find(x=>x[0].test(l));return a?{me:0,text:a[1],pts:a[2]}:{me:0,text:"Good question. In the real app I'd run this against your live ledger, bookings and gym data and answer with exact numbers. This is a demo, so try one of the suggestions below."}}
+
+function more(){
+ const L=(t,i,c,page,badge)=>`<div class="li" data-act="push" data-page="${page}"><span class="sq" style="background:${c}">${ic(i)}</span><span class="sp">${t}</span>${badge?`<span class="pill" style="background:${C.bad};color:#fff;padding:2px 8px">${badge}</span>`:''}${ic('chevron-right','color:var(--label3)')}</div>`;
+ const R=(t,i,v)=>`<div class="li" style="cursor:default"><span class="sq" style="background:${C.gray}">${ic(i)}</span><span class="sp">${t}</span><span class="xs" style="color:${C.good}">${v}</span></div>`;
+ return{title:'More',large:1,body:`
+ <div class="gl">Daily</div><div class="grp">${L('Calendar','calendar-days',C.bad,'calendar')}${L('Approvals','shield-check',C.bad,'approvals',pending().length)}${L('Gym members','users',C.gym,'members')}${L('Bills & recurring payments','calendar-clock',C.hotel,'bills')}</div>
+ <div class="gl">Planning</div><div class="grp">${L('Budgets','chart-pie',C.good,'budgets')}${L('Targets & growth','target',C.ai,'targets')}</div>
+ <div class="gl">Advanced</div><div class="grp">${TOOLS.map(([p,l,i,c])=>L(l=='What-if'?'What-if planner':l=='Stock'?'Stock & reorder':l=='Outreach'?'Member outreach':l=='Widgets'?'iPhone widgets':l,i,c,p,p=='alerts'?unreadAlerts():0)).join('')}</div>
+ <div class="gl">Team & reports</div><div class="grp">${L('Staff & approval rules','user-round-check',C.blue,'staff')}${L('Reports (P&L, GST, cash flow)','file-text',C.gray,'reports')}</div>
+ <div class="gl">Notifications</div><div class="grp">${[['brief','Morning brief at 8 AM','sun',C.gym],['appr','Approval requests','shield-check',C.bad],['big','Expenses over ₹10,000','indian-rupee',C.good],['cash','Low cash warning','trending-down',C.brass],['weekly','Weekly report on Sunday','file-text',C.gray]].map(([k,t,i,c])=>`<label class="li" style="cursor:pointer"><span class="sq" style="background:${c}">${ic(i)}</span><span class="sp">${t}</span><input type="checkbox" class="sw" data-sw="${k}" ${S.notif[k]?'checked':''} aria-label="${t}"></label>`).join('')}</div>
+ <div class="gl">Connected</div><div class="grp">${R('Hotel bookings system','building-2','Live')}${R('Telegram bot','send','Live')}${R('HDFC statement','landmark','Weekly upload')}${R('Razorpay','credit-card','Connected')}</div>`};
+}
+
+/* ---------- pages ---------- */
+/* ---------- profit & loss ---------- */
+const PL={hotel:{rev:[['Room revenue',1080000],['Restaurant & F&B',248000],['Corporate & events',186000],['Other (laundry, transport)',26000]],
+  exp:[['Staff salaries',312000],['Other operating costs',114800],['Loan EMI',86500],['OTA commission',74000],['F&B stock',61000],['Electricity & water',58400],['Marketing',44500],['Housekeeping supplies',38000],['Maintenance',21800]],chg:{week:6.8,month:21.0,year:26.2}},
+ gym:{rev:[['Memberships',385000],['Personal training',108000],['Corporate plans',29000],['Day passes',22000],['Supplements counter',14000]],
+  exp:[['Rent',120000],['Trainer salaries',96000],['Other operating costs',46500],['Electricity',34000],['Supplement stock',22000],['Marketing',21000],['Equipment maintenance',18500]],chg:{week:3.9,month:8.0,year:14.5}}};
+const PF={week:.23,month:1,year:11.2};
+const plSum=(b,k,p)=>PL[b][k].reduce((a,x)=>a+x[1],0)*PF[p];
+const plNet=(b,p)=>plSum(b,'rev',p)-plSum(b,'exp',p);
+const plChg=(s,p)=>s=='all'?{week:6.1,month:18.4,year:24.0}[p]:PL[s].chg[p];
+const DRIVERS={
+ all:{up:[['Corporate stays up','+₹62K','Infra Ltd and 2 new corporate clients'],['Book Direct campaign','+₹48K','saved in OTA commission'],['Christmas & New Year demand','+₹1.1L','forecast for 22–31 Dec']],
+  down:[['Hotel electricity over budget','−₹8.4K','rooms 201–206 AC left on'],['Gym members who left','−₹42K','31 didn’t renew this month'],['OTA commission','−₹74K','28% of bookings via Booking.com']]},
+ hotel:{up:[['Corporate stays up','+₹62K','weekday corporate rate working'],['Restaurant covers up 14%','+₹31K','Diwali and wedding dinners'],['Direct bookings at 34%','+₹48K','less OTA commission']],
+  down:[['Electricity','−₹8.4K','38% above November'],['OTA commission','−₹74K','biggest cost after salaries'],['Weekday empty rooms','−₹2.2L','58% weekday occupancy (lost revenue)']]},
+ gym:{up:[['Personal training','+₹18K','2 new PT packs sold'],['Bring a Friend referrals','+₹66K','19 members for ₹2,000'],['Corporate plans','+₹29K','first corporate group of 4']],
+  down:[['Members who left','−₹42K','renewal rate down to 64%'],['Supplements counter','−₹8K','₹14K sales vs ₹22K stock'],['Google ads','−₹9K','only 4 members, stop it']]}};
+const LOSERS={all:[['Supplements counter','RDX Gym','−₹8,000 a month','Sales ₹14K, stock ₹22K. Order every 2 weeks.'],['Google “gym near me” ads','RDX Gym','−₹9,000 spent','Only ₹14K back. Move budget to referrals.'],['Booking.com Genius deal','Hotel Trilok','27% of revenue lost','Commission + discount. Push direct bookings.']],
+ hotel:[['Booking.com Genius deal','OTA','27% of revenue lost','Commission + discount. Push direct bookings.'],['Weekday rooms','Occupancy','≈₹55K a week empty','Run the weekday corporate rate.'],['Unused software','3 subscriptions','−₹2,860 a month','Not used in 60 days. Cancel.']],
+ gym:[['Supplements counter','Retail','−₹8,000 a month','Sales ₹14K, stock ₹22K. Order every 2 weeks.'],['Google “gym near me” ads','Marketing','−₹9,000 spent','Only ₹14K back. Move budget to referrals.'],['June–July (monsoon)','Seasonal','Loss months last year','Plan an indoor-classes offer early.']]};
+function plTrend(s,p){const b=BUCKETS[p],n=b.length,net=s=='all'?plNet('hotel',p)+plNet('gym',p):plNet(s,p);
+ return b.map((l,i)=>{let f=1+.3*Math.sin(i*1.4+1);if(p=='week')f=[.55,.6,.7,.8,1.4,1.7,1.25][i];if(p=='month'&&i==0)f=.25;
+  if(p=='year'&&s=='gym'&&(i==5||i==6))f=-.18;if(p=='year'&&(i==11))f=1.6;if(p=='month'&&n==5&&i==4)f=1.5;
+  return{l,v:net/n*f}})}
+function pnl(){
+ const s=S.scope,p=S.period,bz=s=='all'?['hotel','gym']:[s];
+ const rev=bz.reduce((a,b)=>a+plSum(b,'rev',p),0),exp=bz.reduce((a,b)=>a+plSum(b,'exp',p),0),net=rev-exp;
+ const tr=plTrend(s,p),pm=Math.max(1,...tr.map(t=>t.v))*1.1,nm=Math.max(0,...tr.map(t=>-t.v))*1.2,hasNeg=nm>0,mx=pm,topH=hasNeg?pm/(pm+nm)*100:100;
+ const line=(l,v,tot,c)=>`<div class="row sm" style="padding:6px 0;border-top:.5px solid var(--sep)"><span class="sp">${l}</span><span class="xs mut" style="width:42px;text-align:right">${Math.round(v/tot*100)}%</span><span style="width:78px;text-align:right;${c?'color:'+c:''}">${inr(v)}</span></div>`;
+ const D=DRIVERS[s];
+ return`${scopeSeg()}${periodSeg()}
+ <div class="hero"><div class="eyebrow">Net profit · ${PLABEL[p]}</div><div class="big" style="color:${net>=0?C.paper:C.bad}">${net<0?'−':''}${inr(Math.abs(net))}</div>
+ <div class="up">${ic('arrow-up-right')} ${plChg(s,p).toFixed(1)}% vs last ${p}</div>
+ <div class="row" style="margin-top:12px">${[['Revenue',inr(rev,1),C.good],['Expenses',inr(exp,1),C.bad],['Margin',Math.round(net/rev*100)+'%',C.paper]].map(([t,v,c])=>`<div class="sp"><div class="xs mut">${t}</div><div class="bb" style="color:${c};font-size:17px">${v}</div></div>`).join('')}</div></div>
+ ${s=='all'?`<div class="card"><div class="b">By business</div>
+  <div class="row xs mut" style="gap:0"><span class="sp"></span><span style="width:76px;text-align:right">Hotel</span><span style="width:76px;text-align:right">Gym</span><span style="width:76px;text-align:right">Total</span></div>
+  ${[['Revenue',b=>plSum(b,'rev',p)],['Expenses',b=>plSum(b,'exp',p)],['Net profit',b=>plNet(b,p)]].map(([l,f],i)=>`<div class="row sm" style="gap:0;padding:6px 0;border-top:.5px solid var(--sep);${i==2?'font-weight:700':''}"><span class="sp">${l}</span><span style="width:76px;text-align:right">${inr(f('hotel'),1)}</span><span style="width:76px;text-align:right">${inr(f('gym'),1)}</span><span style="width:76px;text-align:right">${inr(f('hotel')+f('gym'),1)}</span></div>`).join('')}
+  <div class="row sm" style="gap:0;padding:6px 0;border-top:.5px solid var(--sep)"><span class="sp">Margin</span><span style="width:76px;text-align:right;color:${C.hotel}">${Math.round(plNet('hotel',p)/plSum('hotel','rev',p)*100)}%</span><span style="width:76px;text-align:right;color:${C.gym}">${Math.round(plNet('gym',p)/plSum('gym','rev',p)*100)}%</span><span style="width:76px;text-align:right">${Math.round(net/rev*100)}%</span></div>
+  <div class="xs mut">Hotel earns ${Math.round(plNet('hotel',p)/net*100)}% of your profit. The gym keeps 36p of every rupee, the hotel 47p.</div></div>`:''}
+ <div class="card"><div class="b">Profit trend, ${PLABEL[p]}</div>
+  <div class="chart"><div class="cols" style="height:150px;gap:${tr.length>8?4:10}px;align-items:stretch;border:0">${tr.map(t=>`<div style="flex-direction:column;justify-content:flex-start"><div style="height:${topH}%;display:flex;align-items:flex-end"><i style="display:block;width:100%;height:${t.v>0?t.v/pm*100:0}%;background:${C.good};border-radius:4px 4px 0 0"></i></div>${hasNeg?`<div style="height:${100-topH}%;border-top:.5px solid var(--sep)"><i style="display:block;width:100%;height:${t.v<0?-t.v/nm*100:0}%;background:${C.bad};border-radius:0 0 4px 4px"></i></div>`:''}</div>`).join('')}</div>
+  <div class="ylab" style="height:150px"><span>${inr(pm,1)}</span>${hasNeg?`<span>0</span><span>−${inr(nm,1)}</span>`:`<span>${inr(mx/2,1)}</span><span>0</span>`}</div></div>
+  <div class="xlab" style="padding-right:46px">${tr.map(t=>`<span>${t.l}</span>`).join('')}</div>
+  <div class="legend"><span style="--c:${C.good}">Profit</span><span style="--c:${C.bad}">Loss</span></div></div>
+ ${bz.map(b=>{const R=PL[b].rev,X=PL[b].exp,r=plSum(b,'rev',p),x=plSum(b,'exp',p);return`<div class="card"><div class="row"><div class="b sp">${ic(BIZ[b].icon,'color:'+BIZ[b].color)} ${BIZ[b].name} P&L</div><span class="xs mut">${PLABEL[p]}</span></div>
+  <div class="xs b" style="color:${C.good};margin-top:4px">Revenue</div>${R.map(([l,v])=>line(l,v*PF[p],r)).join('')}
+  <div class="row sm b" style="padding:6px 0;border-top:.5px solid var(--sep)"><span class="sp">Total revenue</span><span>${inr(r)}</span></div>
+  <div class="xs b" style="color:${C.bad};margin-top:8px">Expenses</div>${X.map(([l,v])=>line(l,v*PF[p],r)).join('')}
+  <div class="row sm b" style="padding:6px 0;border-top:.5px solid var(--sep)"><span class="sp">Total expenses</span><span>${inr(x)}</span></div>
+  <div class="row" style="padding:8px 0 0;border-top:1px solid var(--label3)"><span class="sp bb">Net profit</span><span class="bb" style="color:${r-x>=0?C.good:C.bad};font-size:17px">${inr(r-x)}</span></div></div>`}).join('')}
+ <div class="card"><div class="b">What’s driving profit</div>
+  ${D.up.map(([t,v,sub])=>`<div class="row"><div class="ico" style="background:${C.good}1f;color:${C.good}">${ic('trending-up')}</div><div class="sp"><div class="sm b">${t}</div><div class="xs mut">${sub}</div></div><b class="sm" style="color:${C.good}">${v}</b></div>`).join('')}
+  ${D.down.map(([t,v,sub])=>`<div class="row"><div class="ico" style="background:${C.bad}1f;color:${C.bad}">${ic('trending-down')}</div><div class="sp"><div class="sm b">${t}</div><div class="xs mut">${sub}</div></div><b class="sm" style="color:${C.bad}">${v}</b></div>`).join('')}</div>
+ <div class="card"><div class="b">Where you’re losing money</div>${LOSERS[s].map(([t,w,v,fix])=>`<div style="border-top:.5px solid var(--sep);padding-top:9px"><div class="row"><div class="sp"><div class="sm b">${t}</div><div class="xs mut">${w}</div></div><b class="sm" style="color:${C.bad}">${v}</b></div><div class="xs" style="color:${C.ai};margin-top:4px">${ic('sparkles')} ${fix}</div></div>`).join('')}</div>
+ ${buddyTip(s=='gym'?'Buddy: Fixing renewals is worth more than any ad. Getting back to 71% renewal adds about ₹42K profit a month.':s=='hotel'?'Buddy: Weekdays are your biggest gap. Filling 3 more rooms a weeknight adds about ₹2.4L profit a month.':'Buddy: Profit is up 18% this month, mostly from corporate stays. The two quickest wins: stop the gym Google ads and switch rooms to keycard power.')}`;
+}
+
+/* ---------- calendar ---------- */
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const TODAY={y:2026,m:11,d:6};
+const KC={booking:C.hotel,member:C.gym,bill:C.bad,payment:C.good,campaign:C.ai,staff:C.gray};
+const KI={booking:'bed-double',member:'dumbbell',bill:'receipt',payment:'wallet',campaign:'megaphone',staff:'clipboard-check'};
+const E=(biz,kind,time,title,sub,amt)=>({biz,kind,time,title,sub,amt});
+const SPECIAL={
+ '11-6':[E('hotel','booking','2:00 PM','6 check-ins · 4 check-outs','Rooms 204, 206, 301, 305, 402, 410'),E('hotel','bill','Paid','Electricity bill – Nov','MSEDCL · HDFC',-38400),E('gym','member','7:00 AM','PT batch – 12 members','Vikram (Head trainer)')],
+ '11-8':[E('hotel','booking','12:00 PM','Infra Ltd – 8 rooms, 2 nights','Corporate rate ₹3,940 · invoice on checkout',63040),E('gym','member','All day','2 memberships expire','Amit Patil, Sneha Kulkarni')],
+ '11-9':[E('gym','member','All day','1 membership expires','Rohan Deshmukh (Annual)')],
+ '11-10':[E('gym','member','All day','1 membership expires','Pooja Shinde · at risk, 3 visits')],
+ '11-11':[E('hotel','staff','11:00 AM','Fire safety inspection','Municipal officer · Suresh to attend'),E('gym','member','All day','1 membership expires','Karan Joshi')],
+ '11-12':[E('hotel','booking','1:00 PM','Sharma wedding – 14 rooms, 3 nights','Advance ₹60,000 received',186000),E('gym','member','All day','1 membership expires','Meera Jadhav · at risk')],
+ '11-13':[E('gym','member','All day','3 memberships expire','Arjun Pawar, Nikhil More, Divya Rane')],
+ '11-14':[E('gym','campaign','8:00 AM','Free Zumba open day','Bring a Friend campaign · 40 RSVPs')],
+ '11-18':[E('hotel','payment','Expected','Infra Ltd payment','Invoice INV-552 · 30-day terms',31500)],
+ '11-20':[E('hotel','campaign','10:00 AM','Add ₹10K to New Year ads','Buddy: bookings peak after 20 Dec')],
+ '11-24':[E('hotel','booking','7:30 PM','Christmas Eve dinner – 60 covers','Restaurant · set menu ₹1,800',108000)],
+ '11-25':[E('hotel','booking','All day','Christmas – 96% booked','2 rooms left · raise rate to ₹5,200')],
+ '11-26':[E('gym','campaign','9:00 AM','“New Year, New You” ads start','Instagram reels · ₹15,000 budget',-15000)],
+ '11-31':[E('hotel','booking','8:00 PM','New Year’s Eve gala – 120 tickets','Sold out · DJ + dinner',240000),E('hotel','booking','All day','Rooms sold out (100%)','Waitlist: 9 requests')],
+ '0-1':[E('gym','campaign','All day','New Year offer goes live','3 months for the price of 2')],
+ '0-14':[E('hotel','campaign','All day','Makar Sankranti family package','Instagram + WhatsApp')],
+ '0-26':[E('hotel','booking','All day','Republic Day weekend – 88% booked','Long weekend · 3 nights')],
+};
+function dayInfo(y,m,d){const dow=new Date(y,m,d).getDay(),we=dow==5||dow==6,peak=m==11&&d>=22;
+ const occ=Math.min(100,Math.round(58+(we?26:0)+10*Math.sin(d/2.3)+(peak?18:0)));
+ const ci=Math.max(2,Math.round(occ/12)+(we?2:0)),co=Math.max(1,ci-2);
+ const hn=38000+9000*Math.sin(d/3)+(we?22000:0)+d*300-(24000+5000*Math.cos(d/2.5)+(d==1?60000:0));
+ const gn=9000+4000*Math.sin(d/2)+(d%10==1?25000:0)-(5500+2000*Math.cos(d/3));
+ return{occ,ci,co,net:{hotel:hn,gym:gn},future:(y*400+m*32+d)>(TODAY.y*400+TODAY.m*32+TODAY.d)}}
+function events(y,m,d){const L=[...(SPECIAL[m+'-'+d]||[])];
+ if(d==1)L.push(E('hotel','bill','Due','Hotel staff salaries','14 staff · auto-pay from HDFC',-312000),E('gym','bill','Due','Gym trainer salaries','6 trainers',-96000));
+ if(d==5)L.push(E('hotel','bill','Due','GST return (GSTR-3B)','Both businesses · CA Anjali'));
+ if(d==10)L.push(E('gym','bill','Due','Gym rent','Landlord · NEFT',-120000));
+ if(d==15)L.push(E('hotel','bill','Due','Booking engine software','Monthly plan',-4999));
+ if(d==20)L.push(E('hotel','bill','Due','Business loan EMI','HDFC term loan',-86500));
+ return L.filter(e=>S.calscope=='all'||e.biz==S.calscope)}
+function calendarPage(){
+ const y=S.cy,m=S.cm,first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),sel=S.cd;
+ const cells=[];for(let i=0;i<first;i++)cells.push('<span></span>');
+ for(let d=1;d<=days;d++){const inf=dayInfo(y,m,d),ev=events(y,m,d),isT=y==TODAY.y&&m==TODAY.m&&d==TODAY.d;
+  let extra='',bg='';
+  if(S.calmode=='events'){const ks=[...new Set(ev.map(e=>e.kind))].slice(0,3);extra=`<span class="dots">${ks.map(k=>`<i style="background:${KC[k]}"></i>`).join('')}</span>`}
+  else if(S.calmode=='occupancy'){bg=`background:rgba(88,86,214,${(inf.occ/100*.55).toFixed(2)})`;extra=`<span class="mini" style="color:${inf.occ>80?'#fff':C.muted}">${inf.occ}%</span>`}
+  else{const n=S.calscope=='all'?inf.net.hotel+inf.net.gym:inf.net[S.calscope];extra=`<span class="mini" style="color:${n>=0?C.good:C.bad};opacity:${inf.future?.5:1}">${n>=0?'+':'−'}${Math.round(Math.abs(n)/1000)}K</span>`}
+  cells.push(`<button class="${isT?'today ':''}${d==sel?'sel':''}" style="${bg}" data-act="calday" data-v="${d}"><span class="n">${d}</span>${extra}</button>`)}
+ const inf=dayInfo(y,m,sel),ev=events(y,m,sel),dt=new Date(y,m,sel);
+ const net=S.calscope=='all'?inf.net.hotel+inf.net.gym:inf.net[S.calscope];
+ const legend=S.calmode=='events'?Object.entries({booking:'Bookings',member:'Members',bill:'Bills',payment:'Payments',campaign:'Campaigns',staff:'Staff'}).map(([k,l])=>`<span style="--c:${KC[k]}">${l}</span>`).join(''):S.calmode=='occupancy'?`<span style="--c:rgba(88,86,214,.25)">Low</span><span style="--c:rgba(88,86,214,.55)">High occupancy</span>`:`<span style="--c:${C.good}">Profit</span><span style="--c:${C.bad}">Loss</span><span>Faded = forecast</span>`;
+ const monthEv=[];for(let d=1;d<=days;d++)monthEv.push(...events(y,m,d));
+ const due=monthEv.filter(e=>e.amt<0).reduce((a,e)=>a-e.amt,0),inc=monthEv.filter(e=>e.amt>0).reduce((a,e)=>a+e.amt,0);
+ return{title:'Calendar',body:`
+ ${seg('calmode',[['events','Events'],['occupancy','Occupancy'],['money','Money']])}
+ ${seg('calscope',[['all','All'],['hotel','Hotel Trilok'],['gym','RDX Gym']])}
+ <div class="card" style="padding:12px 8px 10px">
+  <div class="row" style="padding:0 6px"><div class="sp" style="font-size:20px;font-weight:700">${MONTHS[m]} <span style="color:${C.bad}">${y}</span></div>
+  <button class="round" style="width:36px;height:36px" data-act="calnav" data-v="-1" aria-label="Previous month">${ic('chevron-left')}</button><button class="round" style="width:36px;height:36px" data-act="calnav" data-v="1" aria-label="Next month">${ic('chevron-right')}</button></div>
+  <div class="cal">${['M','T','W','T','F','S','S'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>
+  <div class="legend" style="flex-wrap:wrap;padding:4px 8px 0;gap:6px 12px">${legend}</div></div>
+ <div class="g2">${kpi('Expected income',inr(inc,1),'big bookings this month',C.good)}${kpi('Bills due',inr(due,1),'this month',C.bad)}</div>
+ <div class="sec">${dt.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}${y==TODAY.y&&m==TODAY.m&&sel==TODAY.d?` <span class="xs" style="color:${C.bad}">Today</span>`:''}</div>
+ <div class="card">
+  <div class="row" style="gap:0">${S.calscope!='gym'?`<div class="sp"><div class="xs mut">Occupancy</div><div class="bb" style="color:${C.hotel}">${inf.occ}%</div></div><div class="sp"><div class="xs mut">Check-ins</div><div class="bb">${inf.ci}</div></div><div class="sp"><div class="xs mut">Check-outs</div><div class="bb">${inf.co}</div></div>`:`<div class="sp"><div class="xs mut">Gym footfall</div><div class="bb" style="color:${C.gym}">${180+Math.round(40*Math.sin(sel))}</div></div>`}
+  <div class="sp"><div class="xs mut">${inf.future?'Forecast net':'Net'}</div><div class="bb" style="color:${net>=0?C.good:C.bad}">${net>=0?'+':'−'}${inr(Math.abs(net),1)}</div></div></div>
+  ${ev.length?ev.map(e=>`<div class="ev"><span class="bar4" style="background:${KC[e.kind]}"></span><div class="sp"><div class="sm b">${esc(e.title)}</div><div class="xs mut">${esc(e.time)} · ${BIZ[e.biz].name} · ${esc(e.sub)}</div></div>${e.amt?`<div class="sm b" style="color:${e.amt>0?C.good:C.paper};white-space:nowrap">${e.amt>0?'+':'−'}${inr(Math.abs(e.amt),1)}</div>`:''}</div>`).join(''):`<div class="sm mut" style="padding:8px 0;text-align:center">No events on this day</div>`}
+ </div>
+ ${buddyTip(m==11?'Buddy: 22–31 Dec is 90%+ booked. Raise room rates by 15% for those nights, about ₹1.1L extra.':'Buddy: Weekdays this month average 61% occupancy. A weekday corporate offer could fill 3 more rooms a night.')}
+ <button class="btn gold" data-act="toast" data-msg="Adding events works in the full app">${ic('plus')} Add event</button>`};
+}
+function upcoming(){const keep=S.calscope,out=[];for(let i=1;out.length<3&&i<40;i++){const dt=new Date(TODAY.y,TODAY.m,TODAY.d+i);S.calscope='all';events(dt.getFullYear(),dt.getMonth(),dt.getDate()).forEach(e=>out.length<3&&out.push({...e,dt}))}S.calscope=keep;return out}
+
+/* ---------- advanced tools ---------- */
+const ALERTS=[
+ {id:'a1',lvl:'high',t:'Cash could dip to {MIN} on {MINDAY}',d:'The renovation instalment and advance tax both go out on 15 Dec, before the wedding and Christmas payments come in.',when:'Forecast',go:'cash',cta:'See cash forecast'},
+ {id:'a2',lvl:'high',t:'Room rates below competitors on 25–26 Dec',d:'You are about ₹1,200 cheaper than 3 nearby hotels on your busiest nights of the month.',when:'Pricing',go:'pricing',cta:'Review prices'},
+ {id:'a3',lvl:'med',t:'Electricity 38% above normal',d:'Rooms 201–206 used power while empty on 11 nights. Likely AC left on.',when:'2 hours ago',go:'pnl',cta:'See profit & loss'},
+ {id:'a4',lvl:'med',t:'Whey protein runs out in 4 days',d:'At 3 tubs a day you will be out by 10 Dec. Supplier needs 3 days.',when:'Today',go:'inventory',cta:'Reorder'},
+ {id:'a5',lvl:'med',t:'5 gym members likely to leave',d:'Under 5 visits this month and membership ends within 7 days.',when:'Today',go:'outreach',cta:'Message them'},
+ {id:'a6',lvl:'low',t:'New 2★ review on Google',d:'“Wi-Fi kept dropping in room 305.” Not replied yet.',when:'Yesterday',go:'reviews',cta:'Reply'},
+ {id:'a7',lvl:'low',t:'Unusual: 3 refund requests today',d:'Normal is 0–1 a day. All from front desk, early check-outs.',when:'Today',go:'approvals',cta:'Open approvals'},
+];
+const LVL={high:[C.bad,'Urgent'],med:[C.gym,'Watch'],low:[C.brass,'Info']};
+function cashSeries(withBookings){const out=[];let bal=682000;
+ const IN={'11-12':186000,'11-18':31500,'11-24':108000,'11-31':240000,'0-26':120000,'1-14':90000};
+ for(let i=0;i<=90;i++){const dt=new Date(2026,11,6+i),d=dt.getDate(),dow=dt.getDay(),k=dt.getMonth()+'-'+d,ev=[];
+  let ch=0;if(i){ch=dow==5||dow==6?42000:28000;
+   const out1=(c,l)=>{ch-=c;ev.push([l,-c])};
+   if(d==1)out1(408000,'Salaries – hotel + gym');if(d==5)out1(95000,'GST payment');if(d==7)out1(200000,'Owner drawings');
+   if(d==10)out1(120000,'Gym rent');if(d==20)out1(86500,'Loan EMI');if(k=='11-15'){out1(450000,'Renovation – 2nd instalment');out1(180000,'Advance tax')}
+   if(withBookings&&IN[k]){ch+=IN[k];ev.push(['Expected booking payment',IN[k]])}}
+  bal+=ch;out.push({dt,bal,ev})}
+ return out}
+function cashPage(){const inc=+S.cashInc,ser=cashSeries(inc),mx=Math.max(...ser.map(p=>p.bal))*1.1,mn=ser.reduce((a,p)=>p.bal<a.bal?p:a),lim=200000;
+ const pts=ser.map((p,i)=>`${(i/90*300).toFixed(1)},${(120-Math.max(0,p.bal)/mx*120).toFixed(1)}`).join(' ');
+ const end=ser[90].bal,low=ser.filter(p=>p.bal<lim).length;
+ const big=ser.flatMap(p=>p.ev.map(e=>({dt:p.dt,l:e[0],v:e[1]}))).filter(e=>Math.abs(e.v)>=86500).slice(0,9);
+ return{title:'Cash forecast',body:`${seg('cashInc',[[1,'With expected bookings'],[0,'Only confirmed cash']])}
+ <div class="hero"><div class="eyebrow">Lowest cash in next 90 days</div><div class="big" style="color:${mn.bal<lim?C.bad:C.paper}">${inr(mn.bal)}</div><div class="sm mut">on ${mn.dt.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}${mn.bal<lim?' · below your ₹2L safety line':''}</div>
+ <div class="row" style="margin-top:12px">${[['Today','₹6.82L',C.paper],['In 90 days',inr(end,1),end>682000?C.good:C.bad],['Days under ₹2L',String(low),low?C.bad:C.good]].map(([t,v,c])=>`<div class="sp"><div class="xs mut">${t}</div><div class="bb" style="color:${c};font-size:17px">${v}</div></div>`).join('')}</div></div>
+ <div class="card"><div class="b">Cash in bank, day by day</div>
+ <div style="position:relative;height:170px"><svg viewBox="0 0 300 120" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+  <line x1="0" x2="300" y1="${120-lim/mx*120}" y2="${120-lim/mx*120}" style="stroke:${C.bad};stroke-dasharray:4 3" vector-effect="non-scaling-stroke"/>
+  <polygon points="0,120 ${pts} 300,120" fill="rgba(0,122,255,.12)"/><polyline points="${pts}" fill="none" style="stroke:${C.brass};stroke-width:2.2" vector-effect="non-scaling-stroke"/></svg>
+  <span style="position:absolute;left:calc(${ser.indexOf(mn)/90*100}% - 6px);top:calc(${(1-Math.max(0,mn.bal)/mx)*100}% - 6px);width:12px;height:12px;border-radius:50%;background:${C.bad};border:2px solid var(--card)"></span>
+  <span class="xs" style="position:absolute;right:0;top:calc(${(1-lim/mx)*100}% - 16px);color:${C.bad}">₹2L safety line</span></div>
+ <div class="xlab" style="padding:0"><span>6 Dec</span><span>Jan</span><span>Feb</span><span>6 Mar</span></div></div>
+ <div class="card"><div class="b">Big cash movements</div>${big.map(e=>`<div class="row sm" style="border-top:.5px solid var(--sep);padding-top:8px"><span style="width:52px" class="mut">${fdate(e.dt)}</span><span class="sp">${e.l}</span><b style="color:${e.v>0?C.good:C.paper}">${e.v>0?'+':'−'}${inr(Math.abs(e.v),1)}</b></div>`).join('')}</div>
+ ${buddyTip(mn.bal<lim?`Buddy: Ask the Sharma family for the ₹1.26L wedding balance before 15 Dec, or move the renovation instalment to 20 Dec. Either keeps cash above ₹2L.`:'Buddy: You stay above ₹2L all quarter. Prepaying the loan by ₹1.5L in February saves about ₹19K interest a year.')}`}}
+
+const WI0={rate:3940,wocc:58,fee:1380,ren:64,mkt:65500,power:0};
+function wiCalc(w){
+ const occ0=(WI0.wocc*5+89*2)/7,occ=(w.wocc*5+Math.min(98,89*(1-.35*(w.rate/WI0.rate-1)))*2)/7*(1-.5*(w.rate/WI0.rate-1));
+ const room=1080000*(w.rate/WI0.rate)*(occ/occ0)-1080000;
+ const mem=412*(1+(w.ren-WI0.ren)/100*.9)*(1-.6*(w.fee/WI0.fee-1)),gym=385000*(w.fee/WI0.fee)*(mem/412)-385000;
+ const dm=w.mkt-WI0.mkt,mkt=dm>0?dm*1.5:dm*5,power=92400*w.power/100;
+ const parts=[['Room revenue',room],['Gym memberships',gym],['Marketing',mkt],['Electricity savings',power]];
+ const delta=parts.reduce((a,p)=>a+p[1],0);return{parts,delta,profit:929000+delta,mem:Math.round(mem),occ:Math.round(occ)}}
+const WIS=[['rate','Room rate (avg)',3000,5000,20,v=>inr(v)],['wocc','Weekday occupancy',40,90,1,v=>v+'%'],['fee','Gym fee / month',900,2000,10,v=>inr(v)],['ren','Gym renewal rate',45,90,1,v=>v+'%'],['mkt','Marketing / month',0,150000,500,v=>inr(v,1)],['power','Electricity saved',0,30,1,v=>v+'%']];
+function wiResults(){const r=wiCalc(S.wi),d=r.delta;
+ return`<div class="hero"><div class="eyebrow">Monthly profit with these changes</div><div class="big">${inr(r.profit)}</div>
+ <div class="b" style="color:${d>=0?C.good:C.bad}">${d>=0?'+':'−'}${inr(Math.abs(d))} a month · ${d>=0?'+':'−'}${inr(Math.abs(d*12),1)} a year</div>
+ <div class="xs mut" style="margin-top:6px">Hotel occupancy ≈ ${r.occ}% · gym members ≈ ${r.mem}</div></div>
+ <div class="card"><div class="b">Where the change comes from</div>${r.parts.map(([l,v])=>`<div class="row sm" style="border-top:.5px solid var(--sep);padding-top:8px"><span class="sp">${l}</span><b style="color:${Math.abs(v)<500?C.muted:v>0?C.good:C.bad}">${Math.abs(v)<500?'—':(v>0?'+':'−')+inr(Math.abs(v),1)}</b></div>`).join('')}</div>
+ ${buddyTip(d>150000?'Buddy: Strong plan. The weekday occupancy and renewal moves do most of the work, so start with the corporate offer and member calls.':d<-20000?'Buddy: This plan loses money. Higher prices are losing more customers than they earn back.':'Buddy: Try the presets, or push weekday occupancy and renewals. They move profit the most for the least risk.')}`}
+function whatifPage(){const w=S.wi;
+ return{title:'What-if planner',body:`<div class="sm mut">Move the sliders to see how this month's profit would change. Starts from your December numbers.</div>
+ <div class="row" style="flex-wrap:wrap;gap:8px">${[['Weekday push',{wocc:72,mkt:75500}],['Prices up 10%',{rate:4340,fee:1520}],['Retention drive',{ren:74,mkt:70500}],['Save power',{power:18}],['Reset',{}]].map(([l,o])=>`<button class="chip" style="color:${C.brass}" data-act="wipreset" data-o='${JSON.stringify(o)}'>${l}</button>`).join('')}</div>
+ <div class="card">${WIS.map(([k,l,a,b,st,f])=>`<div><div class="row sm"><span class="sp">${l}</span><b id="wv-${k}">${f(w[k])}</b></div><input type="range" class="rng" data-wi="${k}" min="${a}" max="${b}" step="${st}" value="${w[k]}" aria-label="${l}"></div>`).join('')}</div>
+ <div id="wires" class="stack">${wiResults()}</div>`}}
+
+function pricingRows(){const rows=[];for(let i=1;i<=21;i++){const dt=new Date(2026,11,6+i),inf=dayInfo(2026,11,6+i),we=[5,6].includes(dt.getDay());
+ const rate=we?4400:3940,comp=Math.round((rate*(inf.occ>=88?1.27:inf.occ>=78?1.1:1.02))/10)*10;
+ let sug=inf.occ>=88?Math.round(comp*1.0/50)*50:inf.occ>=78?Math.round((rate+comp)/2/50)*50:inf.occ<64?Math.round(rate*.9/50)*50:rate;
+ const why=dt.getDate()>=22?'Christmas & New Year':inf.occ>=78?(we?'Weekend demand':'High demand'):inf.occ<64?'Low demand – fill rooms':'Normal';
+ const sold=Math.round(inf.occ/100*14);rows.push({dt,occ:inf.occ,rate,comp,sug,why,up:(sug-rate)*sold+(sug<rate?3*sug:0)})}return rows}
+function pricingPage(){const R=pricingRows(),acc=R.filter(r=>S.priced[fdate(r.dt)]);const tot=R.filter(r=>r.sug!=r.rate).reduce((a,r)=>a+r.up,0);
+ return{title:'Smart pricing',body:`<div class="hero"><div class="eyebrow">Extra revenue if you accept all</div><div class="big" style="color:${C.good}">+${inr(tot)}</div><div class="sm mut">next 3 weeks · compared with 3 nearby hotels</div></div>
+ <div class="card" style="padding:10px 14px"><div class="row xs mut" style="gap:6px"><span style="width:58px">Date</span><span style="width:40px;text-align:right">Full</span><span class="sp" style="text-align:right">You</span><span class="sp" style="text-align:right">Nearby</span><span class="sp" style="text-align:right">Buddy</span><span style="width:30px"></span></div>
+ ${R.map(r=>{const k=fdate(r.dt),ch=r.sug!=r.rate,on=S.priced[k];return`<div style="border-top:.5px solid var(--sep);padding:8px 0"><div class="row sm" style="gap:6px"><span style="width:58px"><b>${r.dt.toLocaleDateString('en-IN',{weekday:'short'})}</b> ${r.dt.getDate()}</span><span style="width:40px;text-align:right;color:${C.hotel}">${r.occ}%</span><span class="sp" style="text-align:right">${inr(r.rate)}</span><span class="sp mut" style="text-align:right">${inr(r.comp)}</span><b class="sp" style="text-align:right;color:${!ch?C.muted:r.sug>r.rate?C.good:C.gym}">${inr(r.sug)}</b>
+ <span style="width:30px;text-align:right">${ch?`<button class="round" style="width:28px;height:28px;font-size:13px;${on?`background:${C.good};color:#fff`:''}" data-act="price" data-k="${k}" aria-label="Accept price">${ic(on?'check':'plus')}</button>`:''}</span></div><div class="xs mut" style="padding-left:64px">${r.why}${ch?` · ${r.up>=0?'+':'−'}${inr(Math.abs(r.up),1)}`:''}</div></div>`}).join('')}</div>
+ <button class="btn gold" data-act="priceall">${ic('check-check')} ${acc.length?`${acc.length} prices accepted · Apply to booking engine`:'Accept all suggestions'}</button>
+ <div class="xs mut" style="text-align:center">Nearby hotels' rates are checked every morning. In the real app accepted prices go to your booking engine and OTAs.</div>`}}
+
+const STOCK=[['Whey protein (2 kg tubs)','gym',9,40,3,'Muscle Hub Supplies'],['Bath toiletry kits','hotel',120,400,35,'Hygiene Pro'],['Kitchen gas cylinders','hotel',4,10,1,'HP Gas'],['Bed linen sets','hotel',62,80,4,'Sai Textiles'],['Mineral water (cases)','hotel',18,60,6,'Bisleri dealer'],['Gym towels','gym',44,60,5,'Sai Textiles'],['Basmati rice (25 kg)','hotel',3,8,.4,'APMC trader'],['Cleaning supplies','gym',12,30,1.5,'Hygiene Pro']];
+function inventoryPage(){const rows=STOCK.map(([n,b,have,full,perDay,sup])=>({n,b,have,full,perDay,sup,days:Math.floor(have/perDay)})).sort((a,b)=>a.days-b.days);
+ return{title:'Stock & reorder',body:`<div class="row" style="gap:10px">${kpi('Reorder now',`<span style="color:${C.bad}">${rows.filter(r=>r.days<=5).length}</span>`)}${kpi('Running low',`<span style="color:${C.gym}">${rows.filter(r=>r.days>5&&r.days<=10).length}</span>`)}${kpi('Stock value','₹1.42L')}</div>
+ ${seg('stockScope',[['all','All'],['hotel','Hotel Trilok'],['gym','RDX Gym']])}
+ <div class="card">${rows.filter(r=>S.stockScope=='all'||r.b==S.stockScope).map(r=>{const col=r.days<=5?C.bad:r.days<=10?C.gym:C.good,ord=S.ordered[r.n];return`<div style="border-top:.5px solid var(--sep);padding-top:9px"><div class="row"><span class="sq" style="background:${BIZ[r.b].color};width:28px;height:28px">${ic(r.b=='hotel'?'package':'dumbbell')}</span><div class="sp"><div class="sm b">${r.n}</div><div class="xs mut">${r.have} left · ${r.perDay}/day · ${r.sup}</div></div><div style="text-align:right"><div class="sm b" style="color:${col}">${r.days} days</div>${r.days<=10?`<button class="xs b" style="border:0;background:${ord?C.good+'22':'var(--fill)'};color:${ord?C.good:C.brass};border-radius:12px;padding:4px 10px;cursor:pointer;margin-top:2px" data-act="order" data-k="${r.n}">${ord?'Ordered':'Reorder'}</button>`:''}</div></div><div style="margin-top:6px">${meter(r.have/r.full,col)}</div></div>`}).join('')}</div>
+ ${buddyTip('Buddy: Whey sells 3 tubs a day but you order monthly. Ordering every 2 weeks frees ₹11K of cash and stops the counter losing money.')}`}}
+
+const REVIEWS=[['Google','hotel',2,'Rahul M.','Wi-Fi kept dropping in room 305. Staff were helpful but it ruined my work trip.','neg','1 day ago'],['Booking.com','hotel',9,'Priya S.','Spotless rooms and the breakfast was excellent. Will come back.','pos','2 days ago'],['Google','gym',5,'Aditya K.','Best equipment in the area and trainers actually correct your form.','pos','3 days ago'],['MakeMyTrip','hotel',3,'Neel D.','Check-in took 40 minutes on a Friday evening.','neg','4 days ago'],['Google','gym',4,'Sana P.','Good gym, but very crowded 6–8 pm.','mix','5 days ago']];
+const REPLY={0:'Dear Rahul, thank you for staying with us and sorry about the Wi-Fi in room 305. We have replaced the router on that floor. We would love to welcome you back with a complimentary upgrade. – Team Hotel Trilok',1:'Thank you, Priya! We are delighted you enjoyed the rooms and breakfast. See you again soon. – Team Hotel Trilok',2:'Thanks Aditya! Our trainers will be happy to hear it. Keep crushing it! – Team RDX',3:'Dear Neel, we are sorry for the wait. We have added a second front-desk staff member on Friday evenings. Hope to host you again. – Team Hotel Trilok',4:'Thanks Sana! We are adding 2 evening batches from January to spread out the crowd. – Team RDX'};
+function reviewsPage(){const SENT=[['Cleanliness',.92],['Staff',.88],['Food',.81],['Value for money',.74],['Check-in speed',.58],['Wi-Fi',.49]];
+ return{title:'Reviews',body:`<div class="g2">${kpi('Hotel · Google','4.5 ★','412 reviews · ▲ 0.1',C.good)}${kpi('Hotel · Booking.com','8.7 / 10','“Excellent”',C.good)}${kpi('RDX Gym · Google','4.8 ★','236 reviews',C.good)}${kpi('Not replied','2',"reply within 24 h",C.bad)}</div>
+ <div class="card"><div class="b">What guests talk about</div>${SENT.map(([l,f])=>`<div><div class="row sm" style="margin-bottom:5px"><span class="sp">${l}</span><b style="color:${f>=.75?C.good:f>=.6?C.gym:C.bad}">${Math.round(f*100)}% positive</b></div>${meter(f,f>=.75?C.good:f>=.6?C.gym:C.bad)}</div>`).join('')}</div>
+ <div class="sec">Latest reviews</div>
+ ${REVIEWS.map(([src,b,score,who,txt,sen,when],i)=>`<div class="card"><div class="row"><span class="sq" style="background:${BIZ[b].color};width:28px;height:28px">${ic(BIZ[b].icon)}</span><div class="sp"><div class="sm b">${who} · ${src}</div><div class="xs mut">${when} · ${BIZ[b].name}</div></div><span class="pill" style="background:${(sen=='pos'?C.good:sen=='neg'?C.bad:C.gym)}1f;color:${sen=='pos'?C.good:sen=='neg'?C.bad:C.gym}">${src=='Booking.com'?score+'/10':score+' ★'}</span></div>
+ <div class="sm">“${txt}”</div>
+ ${S.replied[i]?`<div class="flag">${ic('sparkles')}<span>${REPLY[i]}</span></div><div class="row"><button class="btn alt" style="flex:1" data-act="reply" data-k="${i}">Edit</button><button class="btn gold" data-act="toast" data-msg="Posts the reply on ${src} in the real app">Post reply</button></div>`:`<button class="btn alt" style="flex:1;color:${C.ai}" data-act="reply" data-k="${i}">${ic('sparkles')} Draft reply with Buddy</button>`}</div>`).join('')}
+ <div class="xs mut" style="text-align:center">Sample reviews for the demo.</div>`}}
+
+const OUT=[['Pooja Shinde','ends in 5 days','3 visits'],['Meera Jadhav','ends in 6 days','2 visits'],['Sneha Kulkarni','ends in 3 days','1 visit'],['Nikhil More','ends in 7 days','0 visits'],['Divya Rane','ends in 7 days','4 visits']];
+function outreachPage(){return{title:'Member outreach',body:`<div class="sm mut">Buddy found 5 members who are likely to leave. Review the message, then send it on WhatsApp.</div>
+ <div class="card"><div class="b">To (${OUT.length})</div><div class="row" style="flex-wrap:wrap;gap:6px">${OUT.map(([n,e,v])=>`<span class="pill" style="background:var(--fill);font-weight:500">${n} · ${v}</span>`).join('')}</div></div>
+ <div class="card"><div class="row"><div class="b sp">Message</div><span class="xs" style="color:${C.ai}">${ic('sparkles')} Written by Buddy</span></div>
+ <textarea id="outmsg" rows="7" style="width:100%;border:0;background:var(--fill);border-radius:14px;padding:12px;font:16px/1.4 inherit;color:var(--label);resize:vertical">Hi {name}! We've missed you at RDX Gym 💪 Your membership ends soon. Renew this week and get 3 free personal training sessions on us. Reply YES and we'll keep your spot. – Vikram, RDX Gym</textarea>
+ <div class="xs mut">{name} is replaced with each member's first name.</div></div>
+ <div class="g2">${kpi('Likely to renew','2–3 of 5','based on past offers',C.good)}${kpi('Fees kept',inr(35000,1),'a month if 3 renew',C.good)}</div>
+ <button class="btn gold" data-act="wasend">${ic('send')} Send on WhatsApp</button>`}}
+
+function widgetsPage(){const w=(cls,html)=>`<div class="wg ${cls}">${html}</div>`;
+ return{title:'iPhone widgets',body:`<div class="sm mut">Add Trilok Owner widgets to your iPhone home screen and lock screen to see the numbers without opening the app.</div>
+ <div class="home">
+  <div class="lock"><div class="xs" style="opacity:.85">Sunday 6 December</div><div style="font:700 58px/1 ui-rounded,-apple-system,sans-serif">9:41</div>
+   <div class="row" style="justify-content:center;gap:10px;margin-top:8px">${[['₹9.3L','profit'],['72%','occupied'],['4','approve']].map(([v,l])=>`<div class="lw"><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>
+  <div class="wgrid">
+   ${w('sm',`<div class="xs b" style="color:${C.good}">${ic('indian-rupee')} Today</div><div style="font:700 26px ui-rounded,-apple-system,sans-serif">+₹38.6K</div><div class="xs mut">net profit</div><div class="xs" style="color:${C.good}">▲ 12% vs last Sun</div>`)}
+   ${w('sm',`<div class="xs b" style="color:${C.bad}">${ic('shield-check')} Approvals</div><div style="font:700 34px ui-rounded,-apple-system,sans-serif">${pending().length}</div><div class="xs mut">${inr(pending().reduce((a,t)=>a+t.amt,0),1)} waiting</div>`)}
+   ${w('md',`<div class="row"><div class="sp"><div class="xs b" style="color:${C.hotel}">${ic('building-2')} Hotel Trilok</div><div style="font:700 24px ui-rounded,-apple-system,sans-serif">72% full</div><div class="xs mut">6 check-ins · 4 check-outs</div></div><div class="sp"><div class="xs b" style="color:${C.gym}">${ic('dumbbell')} RDX Gym</div><div style="font:700 24px ui-rounded,-apple-system,sans-serif">412</div><div class="xs mut">active · 9 expiring</div></div></div>`)}
+   ${w('md',`<div class="row"><span class="dot ai" style="width:30px;height:30px;font-size:14px">${ic('sparkles')}</span><b class="sm">Buddy</b></div><div class="sm">Next weekend is only 31% booked. Send the corporate offer today.</div>`)}
+  </div></div>
+ <div class="xs mut" style="text-align:center">Long-press the home screen, tap Edit, then Add Widget and pick Trilok Owner.</div>`}}
+
+function alertsPage(){const ser=cashSeries(1),mn=ser.reduce((a,p)=>p.bal<a.bal?p:a);
+ const fill=t=>t.replace('{MIN}',inr(mn.bal,1)).replace('{MINDAY}',mn.dt.toLocaleDateString('en-IN',{day:'numeric',month:'short'}));
+ const un=unreadAlerts();
+ return{title:'Alerts',trail:un?`<button class="round gold" data-act="readall" aria-label="Mark all read">${ic('check-check')}</button>`:'',body:`<div class="sm mut">Buddy watches every entry, booking and bill, and flags anything unusual. ${un?un+' unread.':'All read.'}</div>
+ ${['high','med','low'].map(l=>`<div class="gl" style="margin:6px 4px -4px;color:${LVL[l][0]};font-weight:600">${LVL[l][1]}</div>`+ALERTS.filter(a=>a.lvl==l).map(a=>`<div class="card" data-act="alertgo" data-id="${a.id}" style="cursor:pointer"><div class="row" style="align-items:flex-start"><span class="sq" style="background:${LVL[l][0]}">${ic(l=='high'?'triangle-alert':l=='med'?'eye':'info')}</span><div class="sp"><div class="sm b">${fill(a.t)}</div><div class="xs mut">${a.when}</div></div>${S.read[a.id]?'':'<span class="unread" style="margin-top:5px"></span>'}</div><div class="sm">${fill(a.d)}</div><div class="sm b" style="color:${C.brass}">${a.cta} ${ic('chevron-right')}</div></div>`).join('')).join('')}`}}
+const unreadAlerts=()=>ALERTS.filter(a=>!S.read[a.id]).length;
+const TOOLS=[['alerts','Alerts','bell',C.bad],['cash','Cash forecast','trending-up',C.good],['whatif','What-if','sliders-horizontal',C.brass],['pricing','Smart pricing','tag',C.hotel],['inventory','Stock','package',C.gym],['reviews','Reviews','star','#ffcc00'],['outreach','Outreach','message-circle','#25d366'],['widgets','Widgets','layout-grid',C.blue]];
+
+const PAGES={
+ calendar:calendarPage,cash:cashPage,whatif:whatifPage,pricing:pricingPage,inventory:inventoryPage,reviews:reviewsPage,outreach:outreachPage,widgets:widgetsPage,alerts:alertsPage,
+ approvals(){const p=pending(),dec=S.txns.filter(t=>t.decided);
+  return{title:'Approvals',body:`${p.length?`<div class="sm mut">Staff can't spend over ₹5,000, give a discount over 10%, or refund without your OK.</div>`:`<div class="card"><div class="b" style="color:${C.good}">${ic('badge-check')} All clear. Nothing waiting for you.</div></div>`}
+  ${p.map(t=>`<div class="card"><div class="row" style="align-items:flex-start"><div class="sp"><div class="xs b mut" style="letter-spacing:.08em;text-transform:uppercase">${ic(BIZ[t.biz].icon,'color:'+BIZ[t.biz].color)} ${esc(t.cat)}</div><div class="b" style="margin-top:3px">${esc(t.title)}</div><div class="xs mut">Asked by ${esc(t.by)} · ${ago(t.date)}</div></div><div class="v">${inr(t.amt)}</div></div>
+  ${t.note?`<div class="sm" style="font-style:italic;opacity:.85">“${esc(t.note)}”</div>`:''}${t.flag?`<div class="flag">${ic('sparkles')}<span>${esc(t.flag)}</span></div>`:''}
+  <div class="row"><button class="btn no" data-act="decide" data-id="${t.id}" data-v="0">${ic('x')} Reject</button><button class="btn alt" data-act="push" data-page="txn" data-id="${t.id}" aria-label="Details">${ic('ellipsis')}</button><button class="btn ok" data-act="decide" data-id="${t.id}" data-v="1">${ic('check')} Approve</button></div></div>`).join('')}
+  ${dec.length?`<div class="sec mut">Decided today</div><div class="card">${dec.map(t=>`<div class="row sm">${ic(t.status=='approved'?'badge-check':'octagon-x','color:'+(t.status=='approved'?C.good:C.bad))}<span class="sp ell">${esc(t.title)}</span><b style="color:${t.status=='approved'?C.good:C.bad}">${t.status=='approved'?'Approved':'Rejected'}</b></div>`).join('')}</div>`:''}`}},
+ txn(o){const t=S.txns.find(x=>x.id==o.id);if(!t)return{title:'Entry',body:''};
+  const st={approved:['Approved','badge-check',C.good],pending:['Waiting for you','clock',C.brass],rejected:['Rejected','octagon-x',C.bad]}[t.status];
+  const hasR=/photo|Scanned/.test(t.src);
+  return{title:'Entry details',body:`<div style="text-align:center;padding:6px 0"><div class="big" style="color:${t.inc?C.good:C.paper}">${t.inc?'+':'−'}${inr(t.amt)}</div><div class="b" style="font-size:17px">${esc(t.title)}</div><span class="pill" style="margin-top:8px;background:${st[2]}22;color:${st[2]}">${ic(st[1])} ${st[0]}</span></div>
+  <div class="card">${[['Business',BIZ[t.biz].name],['Category',t.cat],['Paid via',t.acc],['Date',t.date.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})],['Came from',t.src],['Added by',t.by],['Approved by',t.appr||'—']].map(([k,v])=>`<div class="row sm"><span class="mut sp">${k}</span><span style="text-align:right">${esc(v)}</span></div>`).join('')}</div>
+  ${t.note?`<div class="card"><div class="k">Note</div><div class="sm">${esc(t.note)}</div></div>`:''}
+  ${t.flag?`<div class="card"><div class="xs b" style="color:${C.ai}">${ic('sparkles')} Buddy check</div><div class="sm">${esc(t.flag)}</div></div>`:''}
+  <div class="card"><div class="k">Receipt</div><div style="height:130px;border-radius:12px;background:var(--fill);display:grid;place-items:center;color:${C.muted};text-align:center" class="sm">${ic(hasR?'receipt':'file-plus','width:34px;height:34px')}<br>${hasR?'bill_'+t.amt+'.jpg':'No receipt. Tap to attach'}</div></div>
+  <div class="card"><div class="k">History</div><div class="row sm">${ic('circle-plus','color:'+C.muted)}<span>Created by ${esc(t.by)} via ${esc(t.src)}</span></div>${t.flag?`<div class="row sm">${ic('sparkles','color:'+C.ai)}<span>Buddy flagged it for review</span></div>`:''}<div class="row sm">${ic(st[1],'color:'+st[2])}<span>${t.status=='pending'?'Waiting for your approval':st[0]+' by '+esc(t.appr)}</span></div></div>
+  ${t.status=='pending'?`<div class="row"><button class="btn no" data-act="decide" data-id="${t.id}" data-v="0" data-back="1">Reject</button><button class="btn ok" data-act="decide" data-id="${t.id}" data-v="1" data-back="1">Approve</button></div>`:''}`}},
+ camp(o){const c=CAMPS[o.id],sch=c.st=='Scheduled',d0=day(c.ago,12),d1=new Date(+d0+c.len*864e5);
+  const steps=[['People reached',c.reach],['Clicked',c.clicks],['Leads / enquiries',c.leads],['Became customers',c.cust]].filter(s=>s[1]>0),top=steps[0]?steps[0][1]:1;
+  return{title:'Campaign',body:`<div style="text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px 0">${ic(c.icon,'width:32px;height:32px;color:'+BIZ[c.biz].color)}<div class="bb" style="font-size:20px">${esc(c.name)}</div><div class="sm mut">${BIZ[c.biz].name} · ${c.ch}</div><div class="row"><span class="pill" style="background:${stColor[c.st]}22;color:${stColor[c.st]}">${c.st}</span><span class="xs mut">${fdate(d0)} – ${fdate(d1)}</span></div></div>
+  <div class="g2">${kpi('Spent',inr(c.spend))}${kpi('Revenue',sch?'—':inr(c.rev))}${kpi('Return on spend',sch?'—':(c.rev/c.spend).toFixed(1)+'×')}${kpi('Cost per customer',c.cust?inr(c.spend/c.cust):'—')}</div>
+  ${sch?'':`<div class="card"><div class="b">Funnel</div>${steps.map(([l,v])=>`<div><div class="row sm" style="margin-bottom:5px"><span class="sp">${l}</span><b>${num(v)}</b></div>${meter(Math.max(.03,Math.sqrt(v/top)),BIZ[c.biz].color)}</div>`).join('')}</div>`}
+  <div class="card"><div class="xs b" style="color:${C.ai}">${ic('sparkles')} Buddy's verdict</div><div class="sm">${esc(c.buddy)}</div></div>
+  <div class="row">${[[c.st=='Live'?'Pause':'Edit',c.st=='Live'?'pause':'pencil'],['Duplicate','copy-plus'],['Share report','share']].map(([t,i])=>`<button class="tile-btn" data-act="toast" data-msg="${t} works in the full app">${ic(i)}${t}</button>`).join('')}</div>`}},
+ members(){const M=[['Amit Patil','Quarterly',2,18],['Sneha Kulkarni','Monthly',3,1],['Rohan Deshmukh','Annual',4,22],['Pooja Shinde','Monthly',5,3],['Karan Joshi','Quarterly',6,16],['Meera Jadhav','Monthly',6,2],['Arjun Pawar','Half-yearly',7,25],['Nikhil More','Monthly',7,0],['Divya Rane','Monthly',7,15]];
+  return{title:'Gym members',body:`<div class="row" style="gap:10px">${kpi('Active','412')}${kpi('Expiring 7d',`<span style="color:${C.brass}">9</span>`)}${kpi('At risk',`<span style="color:${C.bad}">5</span>`)}</div>
+  <div class="card"><div class="b">Expiring this week</div>${M.map(([n,p,d,v])=>`<div class="row"><div class="ico" style="background:${C.gym};color:#fff;font-weight:700">${n[0]}</div><div class="sp"><div class="sm b">${n}</div><div class="xs mut">${p} · ends in ${d} days · ${v} visits this month</div></div>${v<5?`<span class="pill" style="background:${C.bad}22;color:${C.bad};font-size:11px">At risk</span>`:''}<button class="round" style="width:36px;height:36px;color:${C.good}" data-act="toast" data-msg="Calls ${n} from your phone in the real app" aria-label="Call">${ic('phone')}</button></div>`).join('')}</div>
+  ${buddyTip('Buddy: Members with fewer than 5 visits a month renew only 31% of the time. Call them first.')}`}},
+ bills(){const B=[['Gym rent','gym',120000,'Due in 3 days · 10 Dec',0],['Hotel staff salaries','hotel',312000,'1 Jan',0],['Gym trainer salaries','gym',96000,'1 Jan',0],['Electricity – Hotel','hotel',38400,'Paid · 6 Dec',1],['Booking engine software','hotel',4999,'15 Dec',0],['Business loan EMI','hotel',86500,'20 Dec',0],['Internet (both)','hotel',3540,'Paid · 2 Dec',1]];
+  return{title:'Bills & recurring',body:`<div class="g2">${kpi('Due this month',`<span style="color:${C.bad}">${inr(B.filter(b=>!b[4]).reduce((a,b)=>a+b[2],0),1)}</span>`)}${kpi('Cash + bank',`<span style="color:${C.good}">₹6.82L</span>`)}</div>
+  <div class="card">${B.map(([n,b,a,d,p])=>`<div class="row">${ic(p?'circle-check':'calendar','color:'+(p?C.good:BIZ[b].color))}<div class="sp"><div class="sm b">${n}</div><div class="xs" style="color:${/3 days/.test(d)?C.bad:C.muted}">${d}</div></div><b class="sm" style="color:${p?C.muted:C.paper}">${inr(a)}</b></div>`).join('')}</div>
+  ${buddyTip("Buddy: Salaries plus EMI on 1–20 Jan need ₹4.95L. At the current pace you'll have ₹5.6L, so you're covered with ₹65K spare.")}`}},
+ budgets(){const B=[['Electricity',30000,38400],['Hotel salaries',320000,312000],['F&B stock',90000,61000],['Maintenance',25000,21800],['Marketing',20000,9000],['Supplements',20000,22000]];
+  return{title:'Budgets',body:`<div class="card"><div class="b">December budget vs spent</div>${B.map(([n,b,s])=>{const r=s/b;return`<div><div class="row sm" style="margin-bottom:5px"><span class="sp">${n}</span><span style="color:${r>1?C.bad:C.muted}">${inr(s,1)} / ${inr(b,1)}</span></div>${meter(r,r>1?C.bad:r>.85?C.brass:C.good)}</div>`}).join('')}</div>
+  <div class="flag" style="background:${C.bad}1a;color:${C.bad};font-size:13px;padding:12px">${ic('triangle-alert')}<span>2 categories are over budget: Electricity (+₹8,400) and Supplements (+₹2,000).</span></div>`}},
+ targets(){const X=[['Monthly profit (both)','₹9.29L','₹12L',.77],['Hotel occupancy','72%','80%',.9],['Direct bookings share','34%','45%',.76],['Gym active members','412','500',.82],['Gym renewal rate','64%','75%',.85]];
+  return{title:'Targets & growth',body:X.map(([n,now,g,p])=>`<div class="card"><div class="row"><b class="sp">${n}</b><b style="color:${p>.85?C.good:C.brass}">${Math.round(p*100)}%</b></div>${meter(p,p>.85?C.good:C.brass)}<div class="xs mut">Now ${now} · Goal ${g}</div></div>`).join('')}},
+ staff(){const R=[['Any expense over ₹5,000','Needs your approval'],['Discount over 10%','Needs your approval'],['All refunds','Needs your approval'],['Recurring bills','Auto-approved'],['Under ₹5,000 with a receipt','Auto-approved']];
+  const P=[['Suresh','Hotel manager','hotel','Can spend up to ₹5,000'],['Neha','Front desk','hotel','Refunds need approval'],['Ramesh','Chef','hotel','Kitchen supplies up to ₹3,000'],['Vikram','Head trainer','gym','Discounts up to 10%'],['Anjali','Accountant','hotel','View only · both businesses']];
+  return{title:'Staff & rules',body:`<div class="card"><div class="b">Approval rules</div>${R.map(([a,b])=>`<div class="row sm"><span class="sp">${a}</span><span style="color:${/Auto/.test(b)?C.good:C.brass}">${b}</span></div>`).join('')}</div>
+  <div class="card"><div class="b">Team</div>${P.map(([n,r,b,s])=>`<div class="row">${ic(BIZ[b].icon,'color:'+BIZ[b].color)}<div><div class="sm b">${n} · ${r}</div><div class="xs mut">${s}</div></div></div>`).join('')}</div>`}},
+ reports(){const R=[['Profit & loss – November','file-text'],['Cash flow – next 60 days','trending-up'],['GST summary – Q3','percent'],['Expense by category – 2026','chart-column'],['Hotel vs Gym – yearly','columns-2']];
+  return{title:'Reports',body:`<div class="grp">${R.map(([t,i])=>`<div class="li" data-act="toast" data-msg="Opens the PDF in the full app"><span class="sq" style="background:${C.brass}">${ic(i)}</span><span class="sp">${t}</span>${ic('share','color:'+C.brass)}</div>`).join('')}</div><div class="sm mut" style="padding:4px">Monthly P&L PDF is emailed to you and your CA on the 1st.</div>`}},
+};
+
+/* ---------- add entry sheet ---------- */
+const CATS=['Utilities','Salary','Maintenance','Marketing','Supplies','Rent','Supplements','Room revenue','Membership','F&B'],ACCS=['UPI','Cash','HDFC','Card','Razorpay'];
+const newSheet=()=>({quick:'',amount:'',title:'',inc:'0',biz:'hotel',cat:'Utilities',acc:'UPI',scanned:0});
+function sheetHTML(){const f=S.sheet;if(!f)return'';const opt=(arr,v)=>arr.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+ return`<div class="sheet" data-act="closeBg"><div class="panel"><div class="top"><button data-act="close">Cancel</button><h2>New entry</h2><button data-act="save" class="${+f.amount>0?'':'dis'}" style="font-weight:700">Save</button></div>
+ <div class="fl">Quick add with AI</div><div class="fg"><div>${ic('sparkles','color:'+C.ai)}<input name="quick" value="${esc(f.quick)}" placeholder="Type like “diesel 2400 hotel cash”" enterkeyhint="done"></div><button data-act="scan">${ic('scan-line')} ${f.scanned?'Bill read: MSEDCL · ₹38,400':'Scan a bill / receipt'}</button></div>
+ <div class="xs mut" style="margin:8px 16px">Buddy fills the form for you. Just check and save. Press return after typing.</div>
+ <div class="fl">Details</div><div class="fg"><div style="padding:10px 12px"><div class="seg sp">${['0','1'].map(v=>`<button data-act="sf" data-k="inc" data-v="${v}" class="${f.inc==v?'on':''}">${v=='0'?'Money out':'Money in'}</button>`).join('')}</div></div><div><input name="amount" inputmode="numeric" value="${esc(f.amount)}" placeholder="Amount (₹)"></div><div><input name="title" value="${esc(f.title)}" placeholder="What for?"></div>
+ <div><label>Business</label><select name="biz">${['hotel','gym'].map(b=>`<option value="${b}" ${b==f.biz?'selected':''}>${BIZ[b].name}</option>`).join('')}</select></div>
+ <div><label>Category</label><select name="cat">${opt(CATS,f.cat)}</select></div><div><label>Paid via</label><select name="acc">${opt(ACCS,f.acc)}</select></div></div></div></div>`}
+function parseQuick(){const f=S.sheet,w=f.quick.toLowerCase().split(/\s+/).filter(Boolean),n=w.find(x=>!isNaN(+x));
+ if(n)f.amount=String(Math.round(+n));if(w.includes('gym'))f.biz='gym';if(w.includes('hotel'))f.biz='hotel';if(w.includes('cash'))f.acc='Cash';if(w.includes('upi'))f.acc='UPI';
+ const lab=w.filter(x=>isNaN(+x)&&!['gym','hotel','cash','upi'].includes(x)).join(' ');f.title=lab.replace(/\b\w/g,c=>c.toUpperCase());
+ const has=a=>a.some(k=>lab.includes(k));f.cat=has(['diesel','electricity','water','gas'])?'Utilities':has(['salary','staff'])?'Salary':has(['repair','service','plumber'])?'Maintenance':has(['ads','instagram','promo'])?'Marketing':'Supplies';}
+
+/* ---------- render ---------- */
+const TABS={home,money,business,buddy,more};
+const TABDEF=[['home','Home','layout-grid'],['money','Money','indian-rupee'],['business','Business','chart-line'],['buddy','Buddy','sparkles'],['more','More','ellipsis']];
+const scr=document.getElementById('scr'),nav=document.getElementById('nav');let anim=null;
+const navState=()=>{const t=scr.scrollTop;nav.classList.toggle('solid',t>6);nav.classList.toggle('show',!!nav.dataset.page||t>44)};
+scr.addEventListener('scroll',navState,{passive:true});
+function render(reset){
+ const top=S.stack[S.stack.length-1],v=top?PAGES[top.page](top):TABS[S.tab]();
+ const un=unreadAlerts();
+ nav.innerHTML=top?`<div class="side"><button class="round" data-act="back" aria-label="Back">${ic('chevron-left')}</button></div><h2>${v.title}</h2><div class="side r">${v.trail||''}</div>`
+  :`<div class="side">${v.cal?`<button class="round gold" data-act="push" data-page="calendar" aria-label="Calendar">${ic('calendar-days')}</button>`:''}</div><h2>${v.title}</h2><div class="side r">${v.bell?`<button class="round gold" data-act="push" data-page="alerts" aria-label="Alerts" style="position:relative">${ic('bell')}${un?`<span class="badge" style="border-color:var(--bg)">${un}</span>`:''}</button>`:''}${v.add?`<button class="round gold" data-act="add" aria-label="Add entry">${ic('plus')}</button>`:v.lock?`<span class="pill" style="background:var(--fill);color:${C.muted};white-space:nowrap">${ic('lock')} Read-only</span>`:''}</div>`;
+ nav.dataset.page=top?1:'';
+ const y=scr.scrollTop;
+ scr.className='scr'+(v.chat&&!top?' chat':'');
+ if(anim){void scr.offsetWidth;scr.classList.add(anim);anim=null}
+ scr.innerHTML=(top?'':`<h1>${v.title}</h1>`)+`<div class="stack">${v.body}</div>`;
+ scr.scrollTop=reset?0:y;navState();
+ document.getElementById('chatbar').innerHTML=(v.chat&&!top)?`<div class="chatbar"><div class="chips">${["Profit & loss this month?","What's going wrong?",'Will I run short of cash?','Are my room prices right?','How do I improve sales?','Where can I cut costs?','How are my campaigns doing?','How many customers?','Compare Nov vs Dec'].map(q=>`<button class="chip" data-act="ask" data-q="${q}">${q}</button>`).join('')}</div><form class="ask" id="askf"><input id="askin" placeholder="Ask your buddy anything…" autocomplete="off"><button class="round gold" aria-label="Send">${ic('arrow-up')}</button></form></div>`:'';
+ document.getElementById('tabbar').innerHTML=TABDEF.map(([k,l,i])=>`<button class="${S.tab==k?'on':''}" data-act="tab" data-v="${k}">${ic(i)}${l}</button>`).join('');
+ document.getElementById('sheet').innerHTML=sheetHTML();
+ if(window.lucide)lucide.createIcons();
+}
+let tt;function toast(m){const el=document.getElementById('toast');el.innerHTML=`<div class="toast">${esc(m)}</div>`;clearTimeout(tt);tt=setTimeout(()=>el.innerHTML='',1800)}
+function send(q){q=q.trim();if(!q||S.typing)return;S.msgs.push({me:1,text:q});S.typing=true;render();scr.scrollTop=scr.scrollHeight;
+ setTimeout(()=>{S.typing=false;S.msgs.push(answer(q));render();scr.scrollTop=scr.scrollHeight},1100)}
+
+const ACT={
+ calday:d=>{S.cd=+d.v;render()},
+ calnav:d=>{let m=S.cm+(+d.v),y=S.cy;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cm=m;S.cy=y;S.cd=(y==TODAY.y&&m==TODAY.m)?TODAY.d:1;render()},
+ tab:d=>{if(d.v=='business'){S.insight='pnl'}S.tab=d.v;S.stack=[];S.q='';render(1);if(d.v=='buddy')scr.scrollTop=scr.scrollHeight},
+ pnl:()=>{S.tab='business';S.stack=[];S.insight='pnl';S.scope='all';S.period='month';render(1)},
+ biz:d=>{S.tab='business';S.stack=[];S.insight=d.v=='all'?'customers':'health';if(d.v!='all'){S.hbiz=d.v}else S.scope='all';render(1)},
+ push:d=>{S.stack.push({page:d.page,id:d.id});anim='push';render(1)},
+ back:()=>{S.stack.pop();anim='pop';render(1)},
+ alertgo:d=>{const a=ALERTS.find(x=>x.id==d.id);S.read[a.id]=1;if(a.go=='pnl'){ACT.pnl();return}S.stack.push({page:a.go});anim='push';render(1)},
+ readall:()=>{ALERTS.forEach(a=>S.read[a.id]=1);render();toast('All alerts marked as read')},
+ wipreset:d=>{S.wi=Object.assign({},WI0,JSON.parse(d.o));render()},
+ price:d=>{S.priced[d.k]=!S.priced[d.k];render()},
+ priceall:()=>{const R=pricingRows().filter(r=>r.sug!=r.rate);alertBox('Apply new prices?',`${R.length} nights will change on your booking engine, Booking.com and MakeMyTrip.`,[['Cancel','bold'],['Apply',0,()=>{R.forEach(r=>S.priced[fdate(r.dt)]=1);render();toast(R.length+' prices updated')}]])},
+ order:d=>{S.ordered[d.k]=1;render();toast('Order sent to supplier')},
+ reply:d=>{S.replied[d.k]=!S.replied[d.k];render()},
+ wasend:()=>alertBox('Send 5 WhatsApp messages?','Each member gets the message with their own name.',[['Cancel'],['Send','bold',()=>toast('Sent to 5 members')]]),
+ set:d=>{S[d.k]=d.v;render()},
+ decide:d=>{const t=S.txns.find(x=>x.id==d.id);if(d.v=='0'&&!d.sure){alertBox('Reject this request?',`${esc(t.by)} will be told that ${inr(t.amt)} for “${esc(t.title)}” was rejected.`,[['Cancel','bold'],['Reject','red',()=>ACT.decide({...d,sure:1})]]);return}t.status=d.v=='1'?'approved':'rejected';t.appr='You · just now';t.decided=1;toast(d.v=='1'?'Approved':'Rejected');if(d.back)S.stack.pop();render()},
+ add:()=>{S.sheet=newSheet();render()},
+ scan:()=>{S.sheet=S.sheet||newSheet();Object.assign(S.sheet,{scanned:1,amount:'38400',title:'Electricity bill – Dec',cat:'Utilities',biz:'hotel',acc:'HDFC',inc:'0'});render()},
+ sf:d=>{S.sheet[d.k]=d.v;render()},
+ close:()=>{S.sheet=null;render()},
+ closeBg:(d,e)=>{if(e.target.classList.contains('sheet')){S.sheet=null;render()}},
+ save:()=>{const f=S.sheet;if(!(+f.amount>0))return;S.txns.unshift(T(f.title||f.cat,f.cat,f.biz,+f.amount,f.inc=='1'?1:0,f.acc,f.scanned?'Scanned bill':'Manual',new Date(),{by:'You',appr:'You'}));S.sheet=null;S.tab='money';S.stack=[];S.ledger='all';render(1);toast('Saved to Money')},
+ ask:d=>send(d.q),
+ toast:d=>toast(d.msg||'Works in the full app'),
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(a=='closeBg'&&e.target.closest('.panel'))return;if(ACT[a]){e.preventDefault();ACT[a](t.dataset,e)}});
+document.addEventListener('input',e=>{const W=e.target.dataset.wi;if(W){S.wi[W]=+e.target.value;document.getElementById('wv-'+W).textContent=WIS.find(x=>x[0]==W)[5](S.wi[W]);document.getElementById('wires').innerHTML=wiResults();if(window.lucide)lucide.createIcons();return}
+ if(e.target.id=='msearch'){S.q=e.target.value;const q=S.q.toLowerCase();document.querySelectorAll('#mlist .it').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none');return}
+ if(S.sheet&&e.target.name){S.sheet[e.target.name]=e.target.value;const sv=document.querySelector('[data-act=save]');if(sv)sv.classList.toggle('dis',!(+S.sheet.amount>0))}});
+document.addEventListener('change',e=>{if(e.target.dataset.sw){S.notif[e.target.dataset.sw]=e.target.checked?1:0;toast(e.target.checked?'Notifications on':'Notifications off');return}if(S.sheet&&e.target.tagName=='SELECT'){S.sheet[e.target.name]=e.target.value}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.name=='quick'){e.preventDefault();parseQuick();render()}});
+document.addEventListener('submit',e=>{if(e.target.id=='askf'){e.preventDefault();const i=document.getElementById('askin');send(i.value)}});
+S.wi={...WI0};
+function alertBox(t,m,btns){const el=document.getElementById('alert');
+ el.innerHTML=`<div class="alertbg"><div class="alertv" role="alertdialog" aria-label="${t}"><div class="at">${t}</div><div class="am">${m}</div><div class="ab">${btns.map((b,i)=>`<button data-ai="${i}" class="${b[1]||''}">${b[0]}</button>`).join('')}</div></div></div>`;
+ el.onclick=e=>{const b=e.target.closest('[data-ai]');if(!b)return;e.stopPropagation();el.innerHTML='';el.onclick=null;const f=btns[+b.dataset.ai][2];if(f)f()}}
+let bt;function notify(title,body,page){const el=document.getElementById('banner');
+ el.innerHTML=`<div class="banner" role="status"><span class="appic">${ic('building-2')}</span><div class="sp"><div class="row xs"><b class="sp">TRILOK OWNER</b><span class="mut">now</span></div><div class="sm b">${title}</div><div class="sm">${body}</div></div></div>`;
+ if(window.lucide)lucide.createIcons();const b=el.firstChild;
+ const hide=()=>{b.classList.add('out');setTimeout(()=>{if(el.firstChild===b)el.innerHTML=''},350)};
+ b.onclick=()=>{hide();if(page){S.stack.push({page});anim='push';render(1)}};clearTimeout(bt);bt=setTimeout(hide,5000)}
+/* swipe from the left edge to go back */
+{const dev=document.getElementById('dev');let sw=null;
+ dev.addEventListener('pointerdown',e=>{if(!S.stack.length||S.sheet)return;const r=dev.getBoundingClientRect();if(e.clientX-r.left<30)sw={x:e.clientX,m:0}});
+ dev.addEventListener('pointermove',e=>{if(!sw)return;const dx=Math.max(0,e.clientX-sw.x);if(dx>6)sw.m=1;scr.style.transition='none';scr.style.transform=`translateX(${dx}px)`;scr.style.boxShadow='-8px 0 24px rgba(0,0,0,.15)'});
+ const end=e=>{if(!sw)return;const dx=e.clientX-sw.x;sw=null;scr.style.transition='transform .25s ease-out';
+  const done=()=>{scr.style.transition='';scr.style.transform='';scr.style.boxShadow=''};
+  if(dx>90){scr.style.transform='translateX(100%)';setTimeout(()=>{done();S.stack.pop();render(1)},230)}else{scr.style.transform='';setTimeout(done,250)}};
+ dev.addEventListener('pointerup',end);dev.addEventListener('pointercancel',end)}
+render(1);
+setTimeout(()=>notify('Cash alert from Buddy','Cash dips under ₹2L on 15 Dec, when renovation and advance tax go out. Tap to see the forecast.','cash'),1600);
+window.addEventListener('load',()=>{if(window.lucide)lucide.createIcons()});
+}
+</script>
+</body>
+</html>
